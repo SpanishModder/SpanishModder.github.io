@@ -276,3 +276,79 @@ input::placeholder { color: #6b8488; }
   #muck { left: 6px; right: 6px; bottom: 8px; }
   .wait { right: auto; left: 50%; transform: translateX(-50%); bottom: 14px; }
 }
+
+/* =========================================================
+   ANUNCIOS: marcos estilo Balatro, sólo en huecos naturales
+   ========================================================= */
+.ad {
+  display: none;               /* cada ubicación se activa abajo según pantalla */
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  padding: 6px 6px 8px;
+  background: rgba(30, 43, 45, 0.92);
+  border: 3px solid #4f6d72;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #101a1b, 0 10px 24px rgba(0,0,0,0.3);
+  flex-shrink: 0;
+}
+.ad-label {
+  font-size: 0.45em;
+  letter-spacing: 0.12em;
+  color: #7f979b;
+  line-height: 1;
+}
+.ad-frame {
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--panel-d);
+  /* hueco reservado: el contenido no "salta" al cargar */
+}
+.ad-frame iframe { display: block; border: 0; }
+.ad.ad-failed { display: none !important; }
+
+/* laterales verticales (menú y sala de espera) */
+.ad-rail {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.ad-rail.left  { left: 24px;  animation: adfloat 6s ease-in-out infinite; }
+.ad-rail.right { right: 24px; animation: adfloat 6s ease-in-out infinite -3s; }
+@keyframes adfloat {
+  0%, 100% { transform: translateY(-50%) rotate(-0.6deg); }
+  50%      { transform: translateY(calc(-50% - 6px)) rotate(0.6deg); }
+}
+
+@media (min-width: 1000px) and (min-height: 700px) {
+  .ad-rail { display: flex; }
+}
+/* menú: si no caben los laterales, un bloque debajo */
+@media (max-width: 999px), (max-height: 699px) {
+  #menu .ad-narrow { display: flex; }
+}
+/* sala de espera */
+@media (min-width: 760px) and (max-width: 999px), (min-width: 760px) and (max-height: 699px) {
+  #lobby .ad-mid { display: flex; }
+}
+@media (max-width: 759px) {
+  #lobby .ad-small { display: flex; }
+}
+
+/* pantalla final (pausa natural): banner o bloque según ancho */
+@media (min-width: 821px) and (min-height: 521px) {
+  #over { padding-left: 236px; }   /* deja libre el HUD lateral */
+}
+@media (min-width: 1010px) {
+  #over .ad-over-wide { display: flex; }
+}
+@media (max-width: 1009px) {
+  #over .ad-over-narrow { display: flex; }
+}
+
+/* durante la partida: sólo en el hueco libre del HUD lateral, en pantallas altas */
+.ad-side { padding: 3px 3px 5px; border-width: 2px; margin: 0 auto; box-shadow: 0 3px 0 #101a1b; }
+@media (min-width: 821px) and (min-height: 940px) {
+  #side .ad-side { display: flex; }
+}

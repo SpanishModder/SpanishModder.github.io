@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Publicidad</title>
+<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style>
+</head>
+<body>
+<!--
+  Contenedor de un único anuncio. js/ads.js lo carga en un iframe con
+  ?u=sky|box|banner&id=... para que cada código tenga su propio
+  `atOptions` (si no, se pisan entre sí) y se sirva desde tu dominio.
+-->
+<script>
+  (function () {
+    var UNITS = {
+      sky:    { key: "970225a8aa78cc9d11565ab92df5a43c", w: 160, h: 600 },
+      box:    { key: "f35d35c77e1dd52598e0744bdf68bfb4", w: 160, h: 300 },
+      banner: { key: "58aeeb7b6df470911847a4898053672a", w: 728, h: 90 }
+    };
+    var q = new URLSearchParams(location.search);
+    var u = UNITS[q.get("u")];
+    var id = String(q.get("id") || "").replace(/[^a-z0-9]/gi, "");
+    if (!u) return;
+    window.jpFail = function () { try { parent.postMessage({ jpAdFail: id }, "*"); } catch (e) {} };
+    window.atOptions = { 'key': u.key, 'format': 'iframe', 'height': u.h, 'width': u.w, 'params': {} };
+    // carga síncrona, igual que el código original
+    document.write('<script data-cfasync="false" src="https://bellnewyork.org/22/' + u.key + '" onerror="jpFail()"><\/script>');
+  })();
+</script>
+</body>
+</html>

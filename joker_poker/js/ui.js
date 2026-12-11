@@ -31,12 +31,20 @@
   const show = (id, v) => { $(id).hidden = !v; };
   function bump(el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
 
+  let curScreen = "";
   function screen(name) {
+    const changed = name !== curScreen;
+    curScreen = name;
     show("#menu", name === "menu");
     show("#lobby", name === "lobby");
     show("#over", name === "over");
     show("#side", name === "game" || name === "over");
     BG.set(name === "menu" || name === "lobby" ? "menu" : "felt");
+    if (changed) requestAnimationFrame(() => {
+      if (name === "over") Ads.refresh("#over .ad-refresh");   // nuevo anuncio en cada final de partida
+      Ads.scan();
+      if (name === "game") layoutReserve();
+    });
   }
 
   /* ---------------- conexión ---------------- */
@@ -379,6 +387,7 @@
     try { await Art.init(); }
     catch (e) { toast(e.message, 8000); }
     $("#loading").hidden = true;
+    Ads.start();   // los anuncios, después de que el juego esté listo
 
     if (typeof Peer === "undefined") {
       $("#menuMsg").textContent = "No se pudo cargar PeerJS (¿sin conexión o bloqueado?).";
