@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Joker Poker</title>
+  <meta name="description" content="Texas Hold'em online con amigos, directo en el navegador.">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <canvas id="cv"></canvas>
+
+  <!-- ============ MENÚ ============ -->
+  <section id="menu" class="screen">
+    <h1 class="logo" aria-label="Joker Poker"></h1>
+    <div class="panel menu-panel">
+      <label class="field">
+        <span>Tu nombre</span>
+        <input id="name" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Jugador">
+      </label>
+      <button id="bHost" class="btn orange big">CREAR SALA</button>
+      <div class="join-row">
+        <input id="code" maxlength="4" autocomplete="off" spellcheck="false" placeholder="CÓDIGO">
+        <button id="bJoin" class="btn blue big">UNIRSE</button>
+      </div>
+      <p id="menuMsg" class="msg"></p>
+    </div>
+    <details class="panel rules">
+      <summary>REGLAS</summary>
+      <ul>
+        <li>Texas Hold'em <b>sin límite</b>, de 2 a 8 jugadores.</li>
+        <li>Todos empiezan con <b>1.000</b> fichas.</li>
+        <li>Sin ciegas: para recibir cartas cada mano se paga una <b>entrada de 25</b>. Si te quedan menos, vas all-in con lo que tengas.</li>
+        <li>2 cartas propias + 5 comunes. Gana la mejor mano de 5.</li>
+        <li>Con 0 fichas quedas eliminado. Gana el último en pie.</li>
+        <li>Tienes 30 segundos por turno: si se acaba, pasas o te retiras.</li>
+      </ul>
+    </details>
+    <p class="credits">Fuente m6x11 por Daniel Linssen · Estilo inspirado en Balatro</p>
+  </section>
+
+  <!-- ============ SALA DE ESPERA ============ -->
+  <section id="lobby" class="screen" hidden>
+    <div class="panel lobby-panel">
+      <div class="lobby-head">
+        <div>
+          <div class="label">CÓDIGO DE SALA</div>
+          <div id="lCode" class="room-code">----</div>
+        </div>
+        <button id="bCopy" class="btn green">COPIAR ENLACE</button>
+      </div>
+      <div class="label">JUGADORES <span id="lCount"></span></div>
+      <ul id="lPlayers" class="plist"></ul>
+      <div id="lSpect" class="msg"></div>
+      <div class="lobby-actions">
+        <button id="bBot" class="btn blue">+ BOT</button>
+        <button id="bStart" class="btn orange big">EMPEZAR</button>
+        <button id="bLeave" class="btn red">SALIR</button>
+      </div>
+      <p id="lMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- ============ HUD LATERAL (estilo Balatro) ============ -->
+  <aside id="side" hidden>
+    <div class="side-title">JOKER<br>POKER</div>
+    <div class="side-box"><span class="label">SALA</span><b id="sCode">----</b></div>
+    <div class="side-box street"><span class="label">RONDA</span><b id="sStreet">-</b></div>
+    <div class="side-pot"><span class="label">BOTE TOTAL</span><b id="sPot">0</b></div>
+    <div class="side-grid">
+      <div class="side-box"><span class="label">MANO</span><b id="sHand">0</b></div>
+      <div class="side-box"><span class="label">ENTRADA</span><b id="sAnte">25</b></div>
+    </div>
+    <div class="side-box gold"><span class="label">TUS FICHAS</span><b id="sChips">-</b></div>
+    <div class="side-box"><span class="label">EN JUEGO</span><b id="sAlive">-</b></div>
+    <div class="side-btns">
+      <button id="bMute" class="btn blue small">SONIDO</button>
+      <button id="bExit" class="btn red small">SALIR</button>
+    </div>
+  </aside>
+
+  <!-- ============ ACCIONES ============ -->
+  <div id="actions" hidden>
+    <div id="raiseBox" class="panel raise-box">
+      <div class="quick">
+        <button data-q="min" class="btn dark small">MÍN</button>
+        <button data-q="half" class="btn dark small">½ BOTE</button>
+        <button data-q="pot" class="btn dark small">BOTE</button>
+        <button data-q="max" class="btn dark small">ALL-IN</button>
+      </div>
+      <div class="slider">
+        <button id="bMinus" class="btn dark small">−</button>
+        <input id="amt" type="range" min="0" max="100" step="1">
+        <button id="bPlus" class="btn dark small">+</button>
+      </div>
+    </div>
+    <div class="main-btns">
+      <button id="bFold" class="btn red big">NO IR<small>F</small></button>
+      <button id="bCall" class="btn blue big">PASAR<small>C</small></button>
+      <button id="bRaise" class="btn orange big">SUBIR<small>R</small></button>
+    </div>
+  </div>
+
+  <div id="muck" hidden>
+    <div class="panel">
+      <div class="label">¿MOSTRAR TUS CARTAS? <span id="muckT"></span></div>
+      <div class="main-btns">
+        <button id="bShow" class="btn orange big">MOSTRAR</button>
+        <button id="bMuck" class="btn dark big">TIRAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="waitMsg" class="wait" hidden></div>
+
+  <!-- ============ FIN DE PARTIDA ============ -->
+  <section id="over" class="screen" hidden>
+    <div class="panel over-panel">
+      <div class="label">GANADOR</div>
+      <div id="oWinner" class="winner-name"></div>
+      <ol id="oRank" class="rank"></ol>
+      <div class="lobby-actions">
+        <button id="bAgain" class="btn orange big">NUEVA PARTIDA</button>
+        <button id="bBot2" class="btn blue">+ BOT</button>
+        <button id="bLeave2" class="btn red">SALIR</button>
+      </div>
+      <p id="oMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <div id="toast" hidden></div>
+  <div id="loading" class="wait">CARGANDO...</div>
+  <div id="crt"></div>
+
+  <script src="js/cards.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/bg.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/host.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/table.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
