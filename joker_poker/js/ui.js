@@ -5,7 +5,15 @@
 (() => {
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-  const fmt = n => Number(n || 0).toLocaleString("es-ES");
+  const fmt = n => I18N.fmt(n);
+  const T = I18N.t;
+
+  // mensaje fijo que se vuelve a traducir si cambia el idioma
+  function say(sel, key, vars) {
+    const el = $(sel);
+    el._i18n = key ? [key, vars] : null;
+    el.textContent = key ? T(key, vars) : "";
+  }
 
   let S = null;            // último estado
   let myTok = "";
@@ -65,26 +73,29 @@
     } else if (m.t === "kicked") {
       sessionStorage.removeItem("jp");
       Net.destroy();
-      backToMenu("El anfitrión te ha expulsado de la sala.");
+      backToMenu("kicked");
     }
   }
 
   function onLost() {
     if (reconnectTries++ < 6 && myTok) {
-      toast("Conexión perdida. Reconectando... (" + reconnectTries + ")", 2500);
+      toast(T("reconnecting", { n: reconnectTries }), 2500);
       setTimeout(() => joinRoom(room, true), 1500);
     } else {
       sessionStorage.removeItem("jp");
-      backToMenu("Se perdió la conexión con el anfitrión.");
+      backToMenu("lostHost");
     }
   }
 
+  // msg: clave de texto o un Error de Net (con e.key / e.vars)
   function backToMenu(msg) {
     S = null;
     Table.reset();
     screen("menu");
     show("#actions", false); show("#muck", false); show("#waitMsg", false);
-    $("#menuMsg").textContent = msg || "";
+    if (msg && msg.key) say("#menuMsg", msg.key, msg.vars);
+    else if (msg instanceof Error) { say("#menuMsg"); $("#menuMsg").textContent = msg.message; }
+    else say("#menuMsg", msg);
     joining = false;
     history.replaceState(null, "", location.pathname);
   }
@@ -92,22 +103,22 @@
   async function hostRoom() {
     if (joining) return;
     joining = true;
-    $("#menuMsg").textContent = "Creando sala...";
+    say("#menuMsg", "creating");
     try {
       await Net.host(handlers);
       Net.send({ t: "join", name: myName() });
     } catch (e) {
-      $("#menuMsg").textContent = "No se pudo contactar con el servidor de emparejamiento (" + (e.type || e.message) + ").";
+      say("#menuMsg", "noBroker", { err: e.type || e.message });
     }
     joining = false;
   }
 
   async function joinRoom(code, silent) {
     code = String(code || "").trim().toUpperCase();
-    if (code.length !== 4) { $("#menuMsg").textContent = "El código tiene 4 letras."; return; }
+    if (code.length !== 4) { say("#menuMsg", "code4"); return; }
     if (joining) return;
     joining = true;
-    if (!silent) $("#menuMsg").textContent = "Conectando con la sala " + code + "...";
+    if (!silent) say("#menuMsg", "connectingTo", { code });
     try {
       await Net.join(code, handlers);
       room = code;
@@ -115,13 +126,13 @@
     } catch (e) {
       if (silent && reconnectTries < 6 && myTok) { joining = false; return onLost(); }
       sessionStorage.removeItem("jp");
-      backToMenu(e.message);
+      backToMenu(e);
     }
     joining = false;
   }
 
   function myName() {
-    const n = $("#name").value.trim() || "Jugador";
+    const n = $("#name").value.trim() || T("player");
     localStorage.jpName = n;
     return n;
   }
@@ -132,7 +143,7 @@
     if (m.e === "act") {
       ({ fold: SFX.fold, check: SFX.check, call: () => SFX.chips(3), bet: () => { SFX.chips(5); SFX.mult(); }, raise: () => { SFX.chips(5); SFX.mult(); }, allin: SFX.allin }[m.a] || (() => {}))();
     } else if (m.e === "flip") SFX.flip();
-    else if (m.e === "bust" && m.ids.includes(S && S.you)) { SFX.lose(); toast("¡Te has quedado sin fichas! Ahora miras la partida."); }
+    else if (m.e === "bust" && m.ids.includes(S && S.you)) { SFX.lose(); toast(T("busted")); }
   }
 
   /* ---------------- render ---------------- */
@@ -166,32 +177,32 @@
     $("#lCount").textContent = `(${S.players.length}/${S.max})`;
     const rows = S.players.map(p => {
       const tags = [
-        p.id === S.host ? '<span class="tag host">ANFITRIÓN</span>' : "",
-        p.id === S.you ? '<span class="tag you">TÚ</span>' : "",
-        p.bot ? '<span class="tag bot">BOT</span>' : ""
+        p.id === S.host ? `<span class="tag host">${T("tagHost")}</span>` : "",
+        p.id === S.you ? `<span class="tag you">${T("tagYou")}</span>` : "",
+        p.bot ? `<span class="tag bot">${T("tagBot")}</span>` : ""
       ].join("");
       const kick = isHost && p.id !== S.you ? `<button class="btn red small kick" data-kick="${p.id}">✕</button>` : "";
       return `<li><span class="nm">${esc(p.name)}</span>${tags}${kick}</li>`;
     });
-    for (let i = S.players.length; i < S.max; i++) rows.push('<li class="empty"><span class="nm">— libre —</span></li>');
+    for (let i = S.players.length; i < S.max; i++) rows.push(`<li class="empty"><span class="nm">${T("freeSeat")}</span></li>`);
     $("#lPlayers").innerHTML = rows.join("");
-    $("#lSpect").textContent = S.spect.length ? "Mirando: " + S.spect.join(", ") : "";
+    $("#lSpect").textContent = S.spect.length ? T("watching", { list: S.spect.join(", ") }) : "";
     show("#bBot", isHost);
     show("#bStart", isHost);
     $("#bBot").disabled = S.players.length >= S.max;
     $("#bStart").disabled = S.players.length < 2;
     $("#lMsg").textContent = isHost
-      ? (S.players.length < 2 ? "Comparte el código o añade bots para empezar." : "")
-      : "Esperando a que el anfitrión empiece la partida...";
+      ? (S.players.length < 2 ? T("lobbyNeed") : "")
+      : T("lobbyWait");
   }
 
   function renderOver(isHost) {
     const w = S.ranking.find(r => r.place === 1);
     $("#oWinner").textContent = w ? w.name : "-";
-    $("#oRank").innerHTML = S.ranking.map(r => `<li><span class="pl">${r.place}º</span><span>${esc(r.name)}</span></li>`).join("");
+    $("#oRank").innerHTML = S.ranking.map(r => `<li><span class="pl">${I18N.ord(r.place)}</span><span>${esc(r.name)}</span></li>`).join("");
     show("#bAgain", isHost); show("#bBot2", isHost);
     $("#bBot2").disabled = S.players.length + S.spect.length >= S.max;
-    $("#oMsg").textContent = isHost ? "" : "Esperando a que el anfitrión empiece otra partida...";
+    $("#oMsg").textContent = isHost ? "" : T("overWait");
     if (w && w.id === S.you && !renderOver.cel) { renderOver.cel = true; SFX.win(); BG.pulse(5); }
     if (!w || w.id !== S.you) renderOver.cel = false;
   }
@@ -200,7 +211,7 @@
   function renderSide(me) {
     const h = S.hand;
     $("#sCode").textContent = S.code;
-    $("#sStreet").textContent = !h ? "—" : h.stage === "result" ? "FIN" : h.stage === "showdown" ? "SHOWDOWN" : STREETS[h.street] || "—";
+    $("#sStreet").textContent = !h ? "—" : h.stage === "result" ? T("stEnd") : h.stage === "showdown" ? T("stShowdown") : STREETS[h.street] || "—";
     const pot = h ? (h.stage === "result" ? 0 : h.pot) : 0;
     $("#sPot").textContent = fmt(pot);
     if (pot !== lastPot) { bump($("#sPot").parentElement); lastPot = pot; }
@@ -209,7 +220,6 @@
     $("#sChips").textContent = me ? fmt(me.chips) : "—";
     const alive = S.players.filter(p => !p.out).length;
     $("#sAlive").textContent = alive + " / " + S.players.length;
-    $("#bMute").textContent = SFX.muted ? "SIN SONIDO" : "SONIDO";
   }
 
   function renderActions(me) {
@@ -222,11 +232,11 @@
 
     // mensaje de espera
     let wait = "";
-    if (!me) wait = "Estás mirando. Entrarás en la próxima partida.";
-    else if (me.out) wait = `Eliminado (${me.place}º). Mirando la partida...`;
+    if (!me) wait = T("spectating");
+    else if (me.out) wait = T("eliminated", { place: I18N.ord(me.place) });
     else if (h && h.turn && !myTurn) {
       const tp = S.players.find(p => p.id === h.turn);
-      if (tp) wait = "Turno de " + tp.name;
+      if (tp) wait = T("turnOf", { name: tp.name });
     }
     $("#waitMsg").textContent = wait;
     show("#waitMsg", !!wait && !myTurn && !muck);
@@ -250,7 +260,7 @@
     }
     amount = Math.max(minTo, Math.min(maxTo, amount));
 
-    $("#bCall").innerHTML = (toCall <= 0 ? "PASAR" : toCall >= me.chips ? "ALL-IN " + fmt(me.chips) : "IGUALAR " + fmt(toCall)) + "<small>C</small>";
+    $("#bCall").innerHTML = esc(toCall <= 0 ? T("check") : toCall >= me.chips ? T("allinN", { n: fmt(me.chips) }) : T("call", { n: fmt(toCall) })) + "<small>C</small>";
     show("#raiseBox", canRaise);
     show("#bRaise", canRaise);
 
@@ -265,8 +275,8 @@
     const h = S.hand;
     if (!me || !h) return;
     const maxTo = me.bet + me.chips;
-    const txt = amount >= maxTo ? "ALL-IN " + fmt(maxTo) : (h.curBet === 0 ? "APOSTAR " : "SUBIR A ") + fmt(amount);
-    $("#bRaise").innerHTML = txt + "<small>R</small>";
+    const txt = amount >= maxTo ? T("allinN", { n: fmt(maxTo) }) : T(h.curBet === 0 ? "bet" : "raiseTo", { n: fmt(amount) });
+    $("#bRaise").innerHTML = esc(txt) + "<small>R</small>";
   }
 
   // reserva de espacio para el HUD
@@ -336,7 +346,7 @@
 
   addEventListener("keydown", e => {
     if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
-    if ($("#actions").hidden) return;
+    if ($("#actions").hidden || !$("#settings").hidden) return;
     const k = e.key.toLowerCase();
     if (k === "f") act("fold");
     else if (k === "c" || k === " ") { e.preventDefault(); act("call"); }
@@ -360,18 +370,84 @@
   };
   $("#bCopy").onclick = async () => {
     const url = location.origin + location.pathname + "?sala=" + S.code;
-    try { await navigator.clipboard.writeText(url); toast("¡Enlace copiado!", 1500); }
-    catch (e) { prompt("Copia este enlace:", url); }
+    try { await navigator.clipboard.writeText(url); toast(T("copied"), 1500); }
+    catch (e) { prompt(T("copyThis"), url); }
   };
 
   function leave() {
-    if (Net.isHost && !confirm("Eres el anfitrión: si sales, la partida se cierra para todos. ¿Salir?")) return;
+    if (Net.isHost && !confirm(T("leaveHost"))) return;
     sessionStorage.removeItem("jp");
     Net.destroy();
     location.href = location.pathname;
   }
   $("#bLeave").onclick = $("#bLeave2").onclick = $("#bExit").onclick = leave;
-  $("#bMute").onclick = () => { SFX.toggle(); SFX.click(); $("#bMute").textContent = SFX.muted ? "SIN SONIDO" : "SONIDO"; };
+
+  /* ---------------- ajustes (idioma y volumen) ---------------- */
+  // selector estilo Balatro: ◀ [valor] ▶ con pips debajo
+  function cycler(sel, { count, get, set, label, pips }) {
+    const root = $(sel);
+    const val = root.querySelector(".cyc-val");
+    const pipBox = root.querySelector(".cyc-pips");
+    const draw = () => {
+      const i = get();
+      val.textContent = label(i);
+      const n = pips || count;
+      pipBox.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${(pips ? k < i : k === i) ? "on" : ""}"></i>`).join("");
+    };
+    const step = d => {
+      const i = get(), n = (i + d + count) % count;   // da la vuelta, como en Balatro
+      if (n === i) return;
+      set(n);
+      draw();
+      bump(val);
+      SFX.click();
+    };
+    root.querySelectorAll(".cyc-arrow").forEach(b => b.onclick = () => step(+b.dataset.dir));
+    root.querySelector(".cyc-box").onclick = () => step(1);
+    root.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    });
+    return draw;
+  }
+
+  const drawLang = cycler("#cycLang", {
+    count: I18N.LANGS.length,
+    get: () => I18N.LANGS.indexOf(I18N.lang),
+    set: i => I18N.set(I18N.LANGS[i]),
+    label: i => I18N.NATIVE[I18N.LANGS[i]]
+  });
+  const drawVol = cycler("#cycVol", {
+    count: 11, pips: 10,
+    get: () => SFX.volume,
+    set: v => SFX.setVolume(v),
+    label: v => v * 10 + "%"
+  });
+
+  let setReturn = null;
+  function openSettings() {
+    SFX.click();
+    setReturn = document.activeElement;
+    drawLang(); drawVol();
+    show("#settings", true);
+    $("#cycLang .cyc-arrow.r").focus();
+  }
+  function closeSettings() {
+    if ($("#settings").hidden) return;
+    SFX.click();
+    show("#settings", false);
+    if (setReturn && setReturn.focus) setReturn.focus();
+  }
+  $("#bSettings").onclick = $("#bSet2").onclick = openSettings;
+  $("#bSetBack").onclick = closeSettings;
+  $("#settings").addEventListener("pointerdown", e => { if (e.target.id === "settings") closeSettings(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") closeSettings(); });
+
+  // al cambiar de idioma: textos dinámicos, logo y estado actual
+  I18N.onChange(() => {
+    document.querySelectorAll("*").forEach(el => { if (el._i18n) el.textContent = T(el._i18n[0], el._i18n[1]); });
+    if (S) render(S);
+  });
 
   addEventListener("beforeunload", e => {
     if (Net.isHost && S && S.players.some(p => !p.bot && p.id !== S.you)) { e.preventDefault(); e.returnValue = ""; }
@@ -390,7 +466,7 @@
     Ads.start();   // los anuncios, después de que el juego esté listo
 
     if (typeof Peer === "undefined") {
-      $("#menuMsg").textContent = "No se pudo cargar PeerJS (¿sin conexión o bloqueado?).";
+      say("#menuMsg", "noPeer");
       return;
     }
     // reconexión automática tras recargar

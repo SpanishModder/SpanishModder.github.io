@@ -108,3 +108,26 @@ window.addEventListener('scroll', () => {
 			? 'var(--cyan)' : '';
 	});
 });
+/* ── PROJECT FILTER ───────────────────────── */
+const projectRows = document.querySelectorAll('.project-row');
+const projectCount = document.getElementById('project-count');
+
+function filterProjects(type) {
+	let shown = 0;
+	projectRows.forEach(row => {
+		const match = type === 'all' || row.dataset.type === type;
+		row.classList.toggle('hidden', !match);
+		if (match) shown++;
+	});
+	projectCount.textContent = shown + ' / ' + projectRows.length + ' projects';
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+	btn.addEventListener('click', () => {
+		document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+		btn.classList.add('active');
+		filterProjects(btn.dataset.filter);
+	});
+});
+
+filterProjects('all');

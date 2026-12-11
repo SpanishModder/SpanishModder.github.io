@@ -14,7 +14,9 @@ const Host = (() => {
   const TURN_MS = 30000;
   const AWAY_MS = 8000;      // tiempo si el jugador está desconectado
   const MUCK_MS = 7000;
-  const BOT_NAMES = ["Paco", "Lola", "Manolo", "Rocío", "Pepe", "Carmen", "Chema", "Nuria", "Tomás", "Inés"];
+  // mezcla internacional (lo elige el anfitrión: todos ven los mismos nombres)
+  const BOT_NAMES = ["Paco", "Lola", "Rocío", "Manolo", "Jack", "Lucy", "Hans", "Yuki",
+    "Marco", "Amara", "Ivan", "Chloe", "Diego", "Ingrid", "Kenji", "Zoe", "Omar", "Elsa"];
 
   let code = "";
   let hostId = null;
@@ -67,7 +69,8 @@ const Host = (() => {
   }
 
   function uniqueName(n) {
-    n = String(n || "Jugador").replace(/\s+/g, " ").trim().slice(0, 12) || "Jugador";
+    const def = I18N.t("player");
+    n = String(n || def).replace(/\s+/g, " ").trim().slice(0, 12) || def;
     let out = n, k = 2;
     while (members.some(m => m.name.toLowerCase() === out.toLowerCase())) out = n.slice(0, 10) + " " + k++;
     return out;

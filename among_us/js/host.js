@@ -1016,9 +1016,9 @@ const Host = (() => {
 
     const w =
       !imp
-        ? ["crew", "All Impostors were eliminated"]
+        ? ["crew", "All Saboteurs were eliminated"]
         : imp >= crew
-          ? ["imp", "The Impostors outnumber the Crew"]
+          ? ["imp", "The Saboteurs outnumber the Crew"]
           : tot && dn >= tot
             ? ["crew", "All tasks were completed"]
             : null;

@@ -46,7 +46,7 @@ const Ads = (() => {
 
     const f = document.createElement("iframe");
     f.width = u.w; f.height = u.h;
-    f.title = "Publicidad";
+    f.title = I18N.t("ad");
     f.setAttribute("scrolling", "no");
     f.setAttribute("frameborder", "0");
     if (SANDBOX) f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms");

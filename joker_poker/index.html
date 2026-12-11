@@ -17,19 +17,20 @@
     <h1 class="logo" aria-label="Joker Poker"></h1>
     <div class="panel menu-panel">
       <label class="field">
-        <span>Tu nombre</span>
-        <input id="name" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Jugador">
+        <span data-i18n="yourName">Tu nombre</span>
+        <input id="name" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Jugador" data-i18n-ph="player">
       </label>
-      <button id="bHost" class="btn orange big">CREAR SALA</button>
+      <button id="bHost" class="btn orange big" data-i18n="createRoom">CREAR SALA</button>
       <div class="join-row">
-        <input id="code" maxlength="4" autocomplete="off" spellcheck="false" placeholder="CÓDIGO">
-        <button id="bJoin" class="btn blue big">UNIRSE</button>
+        <input id="code" maxlength="4" autocomplete="off" spellcheck="false" placeholder="CÓDIGO" data-i18n-ph="codePh">
+        <button id="bJoin" class="btn blue big" data-i18n="join">UNIRSE</button>
       </div>
+      <button id="bSettings" class="btn red big" data-i18n="settings">AJUSTES</button>
       <p id="menuMsg" class="msg"></p>
     </div>
     <details class="panel rules">
-      <summary>REGLAS</summary>
-      <ul>
+      <summary data-i18n="rules">REGLAS</summary>
+      <ul data-i18n-html="rulesHtml">
         <li>Texas Hold'em <b>sin límite</b>, de 2 a 8 jugadores.</li>
         <li>Todos empiezan con <b>1.000</b> fichas.</li>
         <li>Sin ciegas: para recibir cartas cada mano se paga una <b>entrada de 25</b>. Si te quedan menos, vas all-in con lo que tengas.</li>
@@ -38,10 +39,10 @@
         <li>Tienes 30 segundos por turno: si se acaba, pasas o te retiras.</li>
       </ul>
     </details>
-    <p class="credits">Fuente m6x11 por Daniel Linssen · Estilo inspirado en Balatro</p>
-    <div class="ad ad-inline ad-narrow" data-ad="box"><span class="ad-label">PUBLICIDAD</span></div>
-    <div class="ad ad-rail left" data-ad="sky"><span class="ad-label">PUBLICIDAD</span></div>
-    <div class="ad ad-rail right" data-ad="sky"><span class="ad-label">PUBLICIDAD</span></div>
+    <p class="credits" data-i18n="credits">Fuente m6x11 por Daniel Linssen · Estilo inspirado en Balatro</p>
+    <div class="ad ad-inline ad-narrow" data-ad="box"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
+    <div class="ad ad-rail left" data-ad="sky"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
+    <div class="ad ad-rail right" data-ad="sky"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
   </section>
 
   <!-- ============ SALA DE ESPERA ============ -->
@@ -49,43 +50,43 @@
     <div class="panel lobby-panel">
       <div class="lobby-head">
         <div>
-          <div class="label">CÓDIGO DE SALA</div>
+          <div class="label" data-i18n="roomCode">CÓDIGO DE SALA</div>
           <div id="lCode" class="room-code">----</div>
         </div>
-        <button id="bCopy" class="btn green">COPIAR ENLACE</button>
+        <button id="bCopy" class="btn green" data-i18n="copyLink">COPIAR ENLACE</button>
       </div>
-      <div class="label">JUGADORES <span id="lCount"></span></div>
+      <div class="label"><span data-i18n="players">JUGADORES</span> <span id="lCount"></span></div>
       <ul id="lPlayers" class="plist"></ul>
       <div id="lSpect" class="msg"></div>
       <div class="lobby-actions">
-        <button id="bBot" class="btn blue">+ BOT</button>
-        <button id="bStart" class="btn orange big">EMPEZAR</button>
-        <button id="bLeave" class="btn red">SALIR</button>
+        <button id="bBot" class="btn blue" data-i18n="addBot">+ BOT</button>
+        <button id="bStart" class="btn orange big" data-i18n="start">EMPEZAR</button>
+        <button id="bLeave" class="btn red" data-i18n="leave">SALIR</button>
       </div>
       <p id="lMsg" class="msg"></p>
     </div>
-    <div class="ad ad-inline ad-mid" data-ad="banner"><span class="ad-label">PUBLICIDAD</span></div>
-    <div class="ad ad-inline ad-small" data-ad="box"><span class="ad-label">PUBLICIDAD</span></div>
-    <div class="ad ad-rail left" data-ad="sky"><span class="ad-label">PUBLICIDAD</span></div>
-    <div class="ad ad-rail right" data-ad="sky"><span class="ad-label">PUBLICIDAD</span></div>
+    <div class="ad ad-inline ad-mid" data-ad="banner"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
+    <div class="ad ad-inline ad-small" data-ad="box"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
+    <div class="ad ad-rail left" data-ad="sky"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
+    <div class="ad ad-rail right" data-ad="sky"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
   </section>
 
   <!-- ============ HUD LATERAL (estilo Balatro) ============ -->
   <aside id="side" hidden>
     <div class="side-title">JOKER<br>POKER</div>
-    <div class="side-box"><span class="label">SALA</span><b id="sCode">----</b></div>
-    <div class="side-box street"><span class="label">RONDA</span><b id="sStreet">-</b></div>
-    <div class="side-pot"><span class="label">BOTE TOTAL</span><b id="sPot">0</b></div>
+    <div class="side-box"><span class="label" data-i18n="room">SALA</span><b id="sCode">----</b></div>
+    <div class="side-box street"><span class="label" data-i18n="street">RONDA</span><b id="sStreet">-</b></div>
+    <div class="side-pot"><span class="label" data-i18n="totalPot">BOTE TOTAL</span><b id="sPot">0</b></div>
     <div class="side-grid">
-      <div class="side-box"><span class="label">MANO</span><b id="sHand">0</b></div>
-      <div class="side-box"><span class="label">ENTRADA</span><b id="sAnte">25</b></div>
+      <div class="side-box"><span class="label" data-i18n="hand">MANO</span><b id="sHand">0</b></div>
+      <div class="side-box"><span class="label" data-i18n="ante">ENTRADA</span><b id="sAnte">25</b></div>
     </div>
-    <div class="side-box gold"><span class="label">TUS FICHAS</span><b id="sChips">-</b></div>
-    <div class="side-box"><span class="label">EN JUEGO</span><b id="sAlive">-</b></div>
-    <div class="ad ad-side" data-ad="box"><span class="ad-label">PUBLICIDAD</span></div>
+    <div class="side-box gold"><span class="label" data-i18n="yourChips">TUS FICHAS</span><b id="sChips">-</b></div>
+    <div class="side-box"><span class="label" data-i18n="alive">EN JUEGO</span><b id="sAlive">-</b></div>
+    <div class="ad ad-side" data-ad="box"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
     <div class="side-btns">
-      <button id="bMute" class="btn blue small">SONIDO</button>
-      <button id="bExit" class="btn red small">SALIR</button>
+      <button id="bSet2" class="btn blue small" data-i18n="settings">AJUSTES</button>
+      <button id="bExit" class="btn red small" data-i18n="leave">SALIR</button>
     </div>
   </aside>
 
@@ -93,10 +94,10 @@
   <div id="actions" hidden>
     <div id="raiseBox" class="panel raise-box">
       <div class="quick">
-        <button data-q="min" class="btn dark small">MÍN</button>
-        <button data-q="half" class="btn dark small">½ BOTE</button>
-        <button data-q="pot" class="btn dark small">BOTE</button>
-        <button data-q="max" class="btn dark small">ALL-IN</button>
+        <button data-q="min" class="btn dark small" data-i18n="qMin">MÍN</button>
+        <button data-q="half" class="btn dark small" data-i18n="qHalf">½ BOTE</button>
+        <button data-q="pot" class="btn dark small" data-i18n="qPot">BOTE</button>
+        <button data-q="max" class="btn dark small" data-i18n="qMax">ALL-IN</button>
       </div>
       <div class="slider">
         <button id="bMinus" class="btn dark small">−</button>
@@ -105,7 +106,7 @@
       </div>
     </div>
     <div class="main-btns">
-      <button id="bFold" class="btn red big">NO IR<small>F</small></button>
+      <button id="bFold" class="btn red big"><span data-i18n="fold">NO IR</span><small>F</small></button>
       <button id="bCall" class="btn blue big">PASAR<small>C</small></button>
       <button id="bRaise" class="btn orange big">SUBIR<small>R</small></button>
     </div>
@@ -113,10 +114,10 @@
 
   <div id="muck" hidden>
     <div class="panel">
-      <div class="label">¿MOSTRAR TUS CARTAS? <span id="muckT"></span></div>
+      <div class="label"><span data-i18n="showQ">¿MOSTRAR TUS CARTAS?</span> <span id="muckT"></span></div>
       <div class="main-btns">
-        <button id="bShow" class="btn orange big">MOSTRAR</button>
-        <button id="bMuck" class="btn dark big">TIRAR</button>
+        <button id="bShow" class="btn orange big" data-i18n="show">MOSTRAR</button>
+        <button id="bMuck" class="btn dark big" data-i18n="muck">TIRAR</button>
       </div>
     </div>
   </div>
@@ -126,24 +127,49 @@
   <!-- ============ FIN DE PARTIDA ============ -->
   <section id="over" class="screen" hidden>
     <div class="panel over-panel">
-      <div class="label">GANADOR</div>
+      <div class="label" data-i18n="winner">GANADOR</div>
       <div id="oWinner" class="winner-name"></div>
       <ol id="oRank" class="rank"></ol>
       <div class="lobby-actions">
-        <button id="bAgain" class="btn orange big">NUEVA PARTIDA</button>
-        <button id="bBot2" class="btn blue">+ BOT</button>
-        <button id="bLeave2" class="btn red">SALIR</button>
+        <button id="bAgain" class="btn orange big" data-i18n="newGame">NUEVA PARTIDA</button>
+        <button id="bBot2" class="btn blue" data-i18n="addBot">+ BOT</button>
+        <button id="bLeave2" class="btn red" data-i18n="leave">SALIR</button>
       </div>
       <p id="oMsg" class="msg"></p>
     </div>
-    <div class="ad ad-inline ad-over-wide ad-refresh" data-ad="banner"><span class="ad-label">PUBLICIDAD</span></div>
-    <div class="ad ad-inline ad-over-narrow ad-refresh" data-ad="box"><span class="ad-label">PUBLICIDAD</span></div>
+    <div class="ad ad-inline ad-over-wide ad-refresh" data-ad="banner"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
+    <div class="ad ad-inline ad-over-narrow ad-refresh" data-ad="box"><span class="ad-label" data-i18n="ad">PUBLICIDAD</span></div>
   </section>
 
+  <!-- ============ AJUSTES (ventana emergente) ============ -->
+  <div id="settings" class="modal" hidden>
+    <div class="panel settings-panel" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <div id="setTitle" class="set-title" data-i18n="settings">AJUSTES</div>
+      <div class="opt">
+        <div class="label" data-i18n="language">IDIOMA</div>
+        <div class="cycler" id="cycLang">
+          <button class="btn red cyc-arrow l" data-dir="-1" data-i18n-aria="prev"></button>
+          <div class="cyc-box"><b class="cyc-val"></b><div class="cyc-pips"></div></div>
+          <button class="btn red cyc-arrow r" data-dir="1" data-i18n-aria="next"></button>
+        </div>
+      </div>
+      <div class="opt">
+        <div class="label" data-i18n="volume">VOLUMEN</div>
+        <div class="cycler" id="cycVol">
+          <button class="btn red cyc-arrow l" data-dir="-1" data-i18n-aria="prev"></button>
+          <div class="cyc-box"><b class="cyc-val"></b><div class="cyc-pips"></div></div>
+          <button class="btn red cyc-arrow r" data-dir="1" data-i18n-aria="next"></button>
+        </div>
+      </div>
+      <button id="bSetBack" class="btn orange big" data-i18n="back">VOLVER</button>
+    </div>
+  </div>
+
   <div id="toast" hidden></div>
-  <div id="loading" class="wait">CARGANDO...</div>
+  <div id="loading" class="wait" data-i18n="loading">CARGANDO...</div>
   <div id="crt"></div>
 
+  <script src="js/i18n.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/sfx.js"></script>
   <script src="js/bg.js"></script>

@@ -24,7 +24,9 @@ const Table = (() => {
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const easeOut = t => 1 - Math.pow(1 - t, 3);
-  const fmt = n => n.toLocaleString("es-ES");
+  const fmt = n => I18N.fmt(n);
+  const T = I18N.t;
+  const live = v => typeof v === "function" ? v() : v;   // textos que se traducen al dibujar
 
   addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
   addEventListener("pointerleave", () => { mouse.x = mouse.y = -1; });
@@ -197,12 +199,12 @@ const Table = (() => {
     const w0 = ws[0] && s.players.find(x => x.id === ws[0].id);
     const iWon = ws.some(w => w.id === s.you);
     if (r.uncontested) {
-      banner = { title: w0 ? w0.name : "", sub: "se lleva el bote", t0: now(), color: "#009dff", small: true };
+      banner = { title: w0 ? w0.name : "", sub: () => T("takesPot"), t0: now(), color: "#009dff", small: true };
     } else {
       const names = ws.map(w => s.players.find(x => x.id === w.id)?.name).filter(Boolean);
       banner = {
-        title: (ws[0] && ws[0].hand || "").toUpperCase(),
-        sub: ws.length > 1 ? "Bote repartido: " + names.join(", ") : (names[0] || "") + " gana",
+        title: () => ws[0] ? I18N.handName(ws[0].cat, ws[0].best).toUpperCase() : "",
+        sub: () => ws.length > 1 ? T("splitPot", { list: names.join(", ") }) : T("wins", { name: names[0] || "" }),
         t0: now() + 0.2, color: ["#5a7a80", "#009dff", "#009dff", "#4bc292", "#fda200", "#fda200", "#fe5f55", "#c04ef5", "#ffd65a"][ws[0]?.cat || 0]
       };
       if ((ws[0]?.cat || 0) >= 6) { shake = 10; BG.pulse(4); }
@@ -365,9 +367,9 @@ const Table = (() => {
     const lw = L.big * 1.15, lh = L.big * 0.24;
     const lx = L.pot.x - lw / 2, ly = L.pot.y + L.big * 0.1;
     Art.panel(g, lx, ly, lw, lh, "#009dff", "#0057a1", 6, 3);
-    Art.text(g, "BOTE " + fmt(Math.max(0, pot)), L.pot.x, ly + lh / 2, lh * 0.72, "#fff");
+    Art.text(g, T("pot", { n: fmt(Math.max(0, pot)) }), L.pot.x, ly + lh / 2, lh * 0.72, "#fff");
     if (h.pots && h.pots.length > 1 && h.stage !== "result") {
-      Art.text(g, h.pots.map((v, i) => (i ? "lateral " : "principal ") + fmt(v)).join(" · "), L.pot.x, ly + lh * 1.6, lh * 0.5, "#cfe");
+      Art.text(g, h.pots.map((v, i) => T(i ? "sidePot" : "mainPot", { n: fmt(v) })).join(" · "), L.pot.x, ly + lh * 1.6, lh * 0.5, "#cfe");
     }
   }
 
@@ -391,7 +393,7 @@ const Table = (() => {
     const bx = x + w * 0.08, bw = w * 0.84, by = y + h * 0.52, bh = h * 0.38;
     g.fillStyle = "#1e2b2d"; Art.rr(g, bx, by, bw, bh, 5); g.fill();
     Art.chip(g, "red", bx + bh * 0.55, by + bh / 2, bh * 0.85);
-    Art.text(g, out ? (p.place ? p.place + "º" : "FUERA") : fmt(p.chips), bx + bw / 2 + bh * 0.25, by + bh / 2, bh * 0.78, out ? "#fe5f55" : "#ffd65a");
+    Art.text(g, out ? (p.place ? I18N.ord(p.place) : T("out")) : fmt(p.chips), bx + bw / 2 + bh * 0.25, by + bh / 2, bh * 0.78, out ? "#fe5f55" : "#ffd65a");
 
     // temporizador
     if (isTurn && S.hand.left > 0) {
@@ -408,13 +410,13 @@ const Table = (() => {
 
     // etiqueta de acción / estado
     let tag = null;
-    if (!p.on && !p.bot && !out) tag = ["DESCONECTADO", "#5a5a5a", "#333"];
-    else if (p.allin && p.inHand && !p.folded) tag = ["ALL-IN", "#fe5f55", "#a02721"];
+    if (!p.on && !p.bot && !out) tag = [T("offline"), "#5a5a5a", "#333"];
+    else if (p.allin && p.inHand && !p.folded) tag = [T("aAllin"), "#fe5f55", "#a02721"];
     else if (p.last) {
       const L2 = {
-        fold: ["NO VA", "#7a7a7a", "#444"], check: ["PASA", "#009dff", "#0057a1"],
-        call: ["IGUALA", "#009dff", "#0057a1"], bet: ["APUESTA", "#fda200", "#a66a00"],
-        raise: ["SUBE", "#fda200", "#a66a00"], muck: ["TIRA", "#7a7a7a", "#444"], allin: ["ALL-IN", "#fe5f55", "#a02721"]
+        fold: [T("aFold"), "#7a7a7a", "#444"], check: [T("aCheck"), "#009dff", "#0057a1"],
+        call: [T("aCall"), "#009dff", "#0057a1"], bet: [T("aBet"), "#fda200", "#a66a00"],
+        raise: [T("aRaise"), "#fda200", "#a66a00"], muck: [T("aMuck"), "#7a7a7a", "#444"], allin: [T("aAllin"), "#fe5f55", "#a02721"]
       }[p.last.a];
       if (L2) tag = L2;
     }
@@ -546,10 +548,10 @@ const Table = (() => {
     g.rotate(Math.sin(t * 3) * 0.025);
     g.scale(pop, pop);
     g.font = `${Math.round(h * 0.8)}px m6x11, monospace`;
-    const w = Math.max(g.measureText(banner.title).width + h * 1.2, L.big * 1.8);
+    const w = Math.max(g.measureText(live(banner.title)).width + h * 1.2, L.big * 1.8);
     Art.panel(g, -w / 2, -h / 2, w, h, banner.color, "rgba(0,0,0,0.45)", 10, 5);
-    Art.text(g, banner.title, 0, 0, h * 0.8, "#fff", "center", { outline: 0 });
-    Art.text(g, banner.sub, 0, h * 0.98, h * 0.42, "#fff", "center", { outline: 4 });
+    Art.text(g, live(banner.title), 0, 0, h * 0.8, "#fff", "center", { outline: 0 });
+    Art.text(g, live(banner.sub), 0, h * 0.98, h * 0.42, "#fff", "center", { outline: 4 });
     g.restore();
   }
 

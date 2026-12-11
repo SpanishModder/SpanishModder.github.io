@@ -1,85 +1,161 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Among Us</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script></head><body>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hull Breach</title>
+<meta name="description" content="Hull Breach: a free browser social deduction game. Repair the Meridian with your crew, and find the saboteurs before it's too late.">
 <link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
 <canvas id="cv" style="display:none"></canvas>
 
+<!-- ================= MENU ================= -->
 <div id="menu" class="full">
-  <h1>AMONG US</h1><p class="subtitle">Someone aboard the Meridian is not who they say they are.</p>
-  <div class="container">
-    <p class="div-text">Account</p>
-    <input id="nm" placeholder="Nickname" maxlength="12">
-    <p class="div-text">Game</p>
-    <div class="row" style="width: 100%;"><input id="cd" placeholder="Room code" maxlength="4" style="width: 60%;text-transform:uppercase"><button id="bj" style="width: 40%;">Join game</button></div>
-    <div class="row" style="align-self: center;"><button id="bc" class="red">Create game</button><button id="bh">How to play</button></div>
-    <div id="err" hidden></div>
-    <div id="how" hidden>
-      <b>Crewmates</b> finish tasks (E near a glowing pad), report bodies (R), and vote out Impostors.<br>
-      <b>Impostors</b> hunt the Crew (Q or Space when close and ready), blend in, and win when they equal the Crew's numbers.<br>
-      <b>Meetings</b> start from a body report or the red button in the Cafeteria. Talk, then vote or skip.<br>
-      <b>Ghosts</b> keep doing tasks, walk through walls, and chat only with other ghosts.<br>
-      Move with WASD or arrow keys.
+  <header class="brand">
+    <h1 class="logo"><span>HULL</span><span>BREACH</span></h1>
+    <p class="subtitle">Someone aboard the Meridian is not who they say they are.</p>
+  </header>
+
+  <div class="menu-row">
+  <div class="panel menu-panel">
+    <div class="hazard"></div>
+    <div class="panel-body">
+      <label class="field">
+        <span class="label">Nickname</span>
+        <input id="nm" placeholder="Your name" maxlength="12" autocomplete="off">
+      </label>
+
+      <div class="field">
+        <span class="label">Join a crew</span>
+        <div class="join-row">
+          <input id="cd" placeholder="CODE" maxlength="4" autocomplete="off" spellcheck="false">
+          <button id="bj" class="btn cyan">Join</button>
+        </div>
+      </div>
+
+      <div class="sep"><span>or</span></div>
+
+      <button id="bc" class="btn amber big">Create game</button>
+      <button id="bh" class="btn ghost">How to play</button>
+
+      <div id="err" role="alert" hidden></div>
+    </div>
+  </div>
+
+  <div id="how" class="panel" hidden>
+    <div class="panel-body how-grid">
+      <div><b class="crew">Crew</b> Repair stations around the ship (<kbd>E</kbd> near a glowing pad), report bodies (<kbd>R</kbd>) and vote the saboteurs out.</div>
+      <div><b class="imp">Saboteurs</b> Take out the crew (<kbd>Q</kbd> / <kbd>Space</kbd>), travel through vents (<kbd>V</kbd>) and win once you match the crew's numbers.</div>
+      <div><b>Meetings</b> Start one by reporting a body or pressing the emergency button. Talk it out, then vote or skip.</div>
+      <div><b>Ghosts</b> Dead players keep repairing, pass through walls and can only chat with other ghosts.</div>
+      <div class="how-keys"><kbd>WASD</kbd> / arrows move · <kbd>M</kbd> map · <kbd>Y</kbd> hide HUD</div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ================= LOBBY ================= -->
+<div id="lobby" class="full" hidden>
+  <div class="panel lobby-panel">
+    <div class="panel-head">
+      <div>
+        <span class="label">Room code</span>
+        <div class="code-row">
+          <span class="code" id="lc"></span>
+          <button id="cp" class="btn small ghost" title="Copy code">Copy</button>
+        </div>
+      </div>
+      <p class="hint">Share the code with your friends. You need at least 4 players.</p>
+    </div>
+
+    <div class="lobby-grid">
+      <section>
+        <h3 class="label">Crew manifest</h3>
+        <div id="pl"></div>
+      </section>
+
+      <section class="settings">
+        <h3 class="label">Mission settings</h3>
+        <label class="set">Saboteurs <select id="si"><option>1</option><option>2</option><option>3</option></select></label>
+        <label class="set">Kill cooldown (s) <input id="sk" type="number" min="10" max="60"></label>
+        <label class="set check"><input id="sc" type="checkbox"> Confirm ejects</label>
+        <label class="set check"><input id="sa" type="checkbox"> Anonymous votes</label>
+        <p class="hint">Only the host can change settings or start.</p>
+      </section>
+    </div>
+
+    <div class="panel-foot">
+      <div id="err2" role="alert"></div>
+      <button id="lv" class="btn ghost">Leave room</button>
+      <button id="st" class="btn amber big">Launch mission</button>
     </div>
   </div>
 </div>
 
-<div id="lobby" class="full" hidden>
-  <div style="display: flex; justify-items: center; align-items: center; gap: 10px;">
-    <h2>ROOM CODE:</h2>
-    <span class="code" id="lc"></span>
-    <button id="cp">Copy</button>
-  </div>
-  <div id="pl"></div>
-  <div class="row">
-    <label>Impostors <select id="si"><option>1</option><option>2</option><option>3</option></select></label>
-    <label>Kill cooldown (s) <input id="sk" type="number" min="10" max="60" style="width:80px"></label>
-    <label><input id="sc" type="checkbox"> Confirm ejects</label>
-    <label><input id="sa" type="checkbox"> Anonymous votes</label>
-  </div>
-  <div class="row"><button id="st" class="red">Start game</button><button id="lv">Leave room</button></div>
-  <p>Needs 4+ players. Only the host can start or change settings.</p><div id="err2"></div>
-</div>
-
+<!-- ================= HUD ================= -->
 <div id="hud" hidden>
-  <div id="pgw"><div class="bar"><i id="pg"></i></div><div id="tl"></div></div>
-  <div id="tm"></div><div id="pr" hidden></div>
+  <div id="pgw" class="panel"><div class="bar"><i id="pg"></i></div><div id="tl"></div></div>
+  <div id="tm"></div>
+  <div id="pr" hidden></div>
   <div id="act">
-    <button id="bu">
-      <img src="assets/icons/use.png" alt="Shortcut: E">
-    </button>
-    <button id="br">
-      <img src="assets/icons/report.png" alt="Shortcut: R">
-    </button>
-    <button id="bv">
-      <img src="assets/icons/vent.png" alt="Shortcut: V">
-    </button>
-    <button id="bk" style="position:relative; padding:0; border:0; padding: 10px; background-color: transparent;">
-      <img src="assets/icons/kill.png" style="display:block;">
-      <p id = "tkcd" style="position:absolute; inset:0; color: white; -webkit-text-fill-color: white;
-      -webkit-text-stroke: 2px black;text-shadow: 0px 6px 5px black; margin:0;  font-size:280%; line-height:1; display:grid; place-items:center;">10</p>
-    </button>
+    <button id="bu" class="act-btn" title="Use (E)"><img src="assets/icons/use.png" alt="Use"><kbd>E</kbd></button>
+    <button id="br" class="act-btn" title="Report (R)"><img src="assets/icons/report.png" alt="Report"><kbd>R</kbd></button>
+    <button id="bv" class="act-btn" title="Vent (V)"><img src="assets/icons/vent.png" alt="Vent"><kbd>V</kbd></button>
+    <button id="bk" class="act-btn" title="Kill (Q)"><img src="assets/icons/kill.png" alt="Kill"><kbd>Q</kbd><span id="tkcd">10</span></button>
   </div>
   <div id="map-container" hidden>
-    <h2>The Skeld</h2>
-    <div style="position:relative;display:inline-block;">
-      <img id="map-img" src="assets/images/map_imp.png" alt="map" style="display:block;">
-      <canvas id="map-overlay" width="980px" height="561px" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;"></canvas>
+    <h2>The Meridian</h2>
+    <div class="map-frame">
+      <img id="map-img" src="assets/images/map_imp.png" alt="Ship map">
+      <canvas id="map-overlay" width="980" height="561"></canvas>
     </div>
   </div>
   <div id="rb" hidden></div>
 </div>
 
-<div id="task" hidden><div id="tw"><h2 id="tt"></h2><div id="tb"></div><button id="tx">Close (Esc)</button></div></div>
-
-<div id="meet" class="full" hidden>
-  <div id="mh"></div><div><span id="mp"></span> <b id="mt"></b></div><div id="rs"></div>
-  <div id="cards"></div>
-  <div id="chat"><div id="log"></div><div class="row" style="flex-wrap:nowrap"><input id="ci" maxlength="140" placeholder="Say something…" style="flex:1"><button id="cs">Send</button></div><p id="gn"></p></div>
+<!-- ================= TASK ================= -->
+<div id="task" hidden>
+  <div id="tw" class="panel">
+    <div class="hazard thin"></div>
+    <h2 id="tt"></h2>
+    <div id="tb"></div>
+    <button id="tx" class="btn ghost">Close (Esc)</button>
+  </div>
 </div>
 
+<!-- ================= MEETING ================= -->
+<div id="meet" class="full" hidden>
+  <div class="panel meet-panel">
+    <div class="meet-head">
+      <div id="mh"></div>
+      <div class="meet-timer"><span id="mp"></span> <b id="mt"></b></div>
+    </div>
+    <div id="rs"></div>
+    <div id="cards"></div>
+    <div id="chat">
+      <div id="log"></div>
+      <div class="chat-row"><input id="ci" maxlength="140" placeholder="Say something…"><button id="cs" class="btn cyan">Send</button></div>
+      <p id="gn"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GAME OVER ================= -->
 <div id="over" class="full" hidden>
-  <h2>GAME OVER</h2><h1 id="ow" style="font-size:clamp(34px,6vw,64px)"></h1><p id="oy"></p><table id="ot"></table>
-  <div class="row"><button id="pa" class="red">Play again</button><button id="rl">Return to lobby</button></div><p id="oh"></p>
+  <div class="panel over-panel">
+    <span class="label">Mission report</span>
+    <h1 id="ow"></h1>
+    <p id="oy"></p>
+    <div class="table-wrap"><table id="ot"></table></div>
+    <div class="panel-foot">
+      <button id="rl" class="btn ghost">Return to lobby</button>
+      <button id="pa" class="btn amber big">Play again</button>
+    </div>
+    <p id="oh" class="hint"></p>
+  </div>
 </div>
 
 <script src="js/sprites.js"></script>
@@ -88,6 +164,5 @@
 <script src="js/client.js"></script>
 <script src="js/vents.js"></script>
 <script src="js/tasks.js"></script>
-
 </body>
 </html>

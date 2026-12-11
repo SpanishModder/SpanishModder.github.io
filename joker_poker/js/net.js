@@ -105,8 +105,12 @@ const Net = (() => {
 
     return new Promise((resolve, reject) => {
       let done = false;
-      const fail = msg => { if (done) return; done = true; clearTimeout(to); destroy(); reject(new Error(msg)); };
-      const to = setTimeout(() => fail("Tiempo de conexión agotado. Revisa el código o la red."), 20000);
+      // el error lleva la clave de texto (e.key / e.vars) para traducirlo en la UI
+      const fail = (key, vars) => {
+        if (done) return; done = true; clearTimeout(to); destroy();
+        reject(Object.assign(new Error(I18N.t(key, vars)), { key, vars }));
+      };
+      const to = setTimeout(() => fail("netTimeout"), 20000);
 
       peer = new Peer(PEER_CFG);
       peer.on("open", () => {
@@ -122,13 +126,13 @@ const Net = (() => {
           let m; try { m = typeof d === "string" ? JSON.parse(d) : d; } catch (e) { return; }
           onMsg(m);
         });
-        conn.on("close", () => { if (done) { clearInterval(pingIv); onLost(); } else fail("El anfitrión cerró la conexión."); });
+        conn.on("close", () => { if (done) { clearInterval(pingIv); onLost(); } else fail("netClosed"); });
         conn.on("error", e => { console.warn("[JOIN] conn error", e); });
       });
       peer.on("error", e => {
         console.warn("[JOIN] peer error", e.type, e);
-        if (e.type === "peer-unavailable") fail("Sala no encontrada. ¿El anfitrión sigue conectado?");
-        else if (!done) fail("Error de conexión (" + e.type + ").");
+        if (e.type === "peer-unavailable") fail("netNoRoom");
+        else if (!done) fail("netError", { err: e.type });
       });
     });
   }

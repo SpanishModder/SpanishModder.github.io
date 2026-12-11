@@ -15,10 +15,6 @@ const Cards = (() => {
   const SUIT_TXT = ["♥", "♣", "♦", "♠"];
   const name = c => (RANK_TXT[R(c)] || R(c)) + SUIT_TXT[S(c)];
 
-  const HAND_NAMES = [
-    "Carta alta", "Pareja", "Doble pareja", "Trío", "Escalera",
-    "Color", "Full", "Póker", "Escalera de color"
-  ];
 
   /* Baraja barajada con aleatoriedad criptográfica (Fisher-Yates) */
   function shuffled() {
@@ -60,9 +56,8 @@ const Cards = (() => {
   function mk(cat, tb, best) {
     let score = cat;
     for (let i = 0; i < 5; i++) score = score * 15 + (tb[i] || 0);
-    let label = HAND_NAMES[cat];
-    if (cat === 8 && tb[0] === 14) label = "Escalera real";
-    return { cat, score, best, name: label };
+    // el nombre se traduce al idioma de quien lo mira (I18N.handName)
+    return { cat, score, best, get name() { return I18N.handName(cat, best); } };
   }
 
   /* Mejor mano de 5 cartas a partir de 1..7 cartas */
@@ -147,5 +142,5 @@ const Cards = (() => {
     return total / iters;
   }
 
-  return { R, S, name, shuffled, evaluate, equity, HAND_NAMES };
+  return { R, S, name, shuffled, evaluate, equity };
 })();

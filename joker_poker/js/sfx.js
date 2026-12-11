@@ -4,7 +4,11 @@
 
 const SFX = (() => {
   let ac = null, master = null;
-  let muted = localStorage.jpMute === "1";
+  // volumen 0..10 (0 = silencio). 7 equivale al volumen de antes.
+  let vol = Number.isInteger(+localStorage.jpVol) && localStorage.jpVol !== "" ? Math.max(0, Math.min(10, +localStorage.jpVol))
+    : localStorage.jpMute === "1" ? 0 : 7;
+  let muted = vol === 0;
+  const gainOf = v => (v / 10) * 0.7;
 
   function ctx() {
     if (!ac) {
@@ -12,7 +16,7 @@ const SFX = (() => {
       if (!A) return null;
       ac = new A();
       master = ac.createGain();
-      master.gain.value = muted ? 0 : 0.5;
+      master.gain.value = gainOf(vol);
       master.connect(ac.destination);
     }
     if (ac.state === "suspended") ac.resume();
@@ -75,11 +79,14 @@ const SFX = (() => {
   return {
     ...S,
     get muted() { return muted; },
-    toggle() {
-      muted = !muted;
-      localStorage.jpMute = muted ? "1" : "0";
-      if (master) master.gain.value = muted ? 0 : 0.5;
-      return muted;
+    get volume() { return vol; },
+    setVolume(v) {
+      vol = Math.max(0, Math.min(10, Math.round(v)));
+      muted = vol === 0;
+      localStorage.jpVol = vol;
+      localStorage.removeItem("jpMute");
+      if (master) master.gain.value = gainOf(vol);
+      return vol;
     }
   };
 })();

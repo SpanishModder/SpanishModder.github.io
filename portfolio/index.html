@@ -113,82 +113,138 @@
   <section id="projects">
     <div class="section-title reveal"><span class="num">03.</span> projects</div>
     <div class="section-line reveal"></div>
-    <div class="projects-grid">
 
-      <div class="project-card featured reveal">
-        <div class="project-thumb" style="image-rendering: pixelated;">
-          <img id = "wotm_thumb" src="assets/booth.png" alt="The Weight of the Mark">
-          <span class="project-num">#001</span>
-        </div>
-        <div class="project-body">
-          <span class="featured-badge">★ featured</span>
-          <h3 class="project-title">The Weight of the Mark</h3>
-          <p class="project-desc">A game set in 1930s Germany during hyperinflation. Still in progress, planned for Steam. Heavily inspired by Papers, Please and developed in Love2D.</p>
-          <div class="project-tags">
-            <span class="tag">Lua</span>
-            <span class="tag">Love2D</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="project-card reveal">
-        <div class="project-thumb">
-          <img src="https://media.moddb.com/cache/images/mods/1/55/54434/thumb_620x2000/Borrar1_2.1.png" alt="Greater Project Mod">
-          <span class="project-num">#002</span>
-        </div>
-        <div class="project-body">
-          <h3 class="project-title">Greater Project Mod</h3>
-          <p class="project-desc">A mod for Victoria II: Hearts of Darkness. Expands mechanics and adds QoL improvements coded in Lua.</p>
-          <div class="project-tags">
-            <span class="tag">Lua</span>
-            <span class="tag">Modding</span>
-          </div>
-          <div class="project-links">
-            <a href="https://github.com/SpanishModder/Greater-Project-Mod" class="project-link">→ github</a>
-            <a href="https://www.moddb.com/mods/greater-proyect-mod" class="project-link">→ moddb</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="project-card reveal">
-        <div class="project-thumb">
-          <img id = "bfg_thumb" src="assets/black_flag.png" alt="Black Flag Games">
-          <span class="project-num">#003</span>
-        </div>
-        <div class="project-body">
-          <h3 class="project-title">Black Flag Games</h3>
-          <p class="project-desc">A website to upload and download games. Live and hosting 6 games currently available for download.</p>
-          <div class="project-tags">
-            <span class="tag">HTML</span>
-            <span class="tag">CSS</span>
-            <span class="tag">JS</span>
-          </div>
-          <div class="project-links">
-            <a href="https://spanishmodder.github.io/black_flag_games" class="project-link">→ live demo</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="project-card reveal">
-        <div class="project-thumb">
-          <img id = "bfg_thumb" src="assets/relievo.png" alt="Relievo">
-          <span class="project-num">#004</span>
-        </div>
-        <div class="project-body">
-          <h3 class="project-title">Relievo</h3>
-          <p class="project-desc">Search for a world region and download its heightmap completely for free and without registering</p>
-          <div class="project-tags">
-            <span class="tag">HTML</span>
-            <span class="tag">CSS</span>
-            <span class="tag">JS</span>
-          </div>
-          <div class="project-links">
-            <a href="https://spanishmodder.github.io/relievo" class="project-link">→ live demo</a>
-          </div>
-        </div>
-      </div>
-
+    <div class="project-filter reveal" role="tablist" aria-label="filter projects">
+      <button class="filter-btn active" data-filter="all">all</button>
+      <button class="filter-btn" data-filter="game">games</button>
+      <button class="filter-btn" data-filter="web">web tools</button>
+      <button class="filter-btn" data-filter="mod">mods</button>
+      <span class="filter-count" id="project-count"></span>
     </div>
+
+    <ol class="project-list">
+
+      <li class="project-row featured reveal" data-type="game">
+        <span class="project-num">#001</span>
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-title">The Weight of the Mark</h3>
+            <span class="project-status wip">in progress</span>
+          </div>
+          <p class="project-desc">A game set in 1930s Germany during hyperinflation. Heavily inspired by Papers, Please and planned for Steam.</p>
+          <div class="project-tags"><span class="tag">Lua</span><span class="tag">Love2D</span></div>
+        </div>
+        <div class="project-links"><span class="project-link muted">steam — soon</span></div>
+      </li>
+
+      <li class="project-row reveal" data-type="game">
+        <span class="project-num">#002</span>
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-title">Hull Breach</h3>
+            <span class="project-status live">live</span>
+          </div>
+          <p class="project-desc">Online social deduction game for the browser. The crew repairs the ship while saboteurs hide among them. The host's browser runs the server and players connect peer-to-peer.</p>
+          <div class="project-tags"><span class="tag">JS</span><span class="tag">Canvas</span><span class="tag">WebRTC</span></div>
+        </div>
+        <div class="project-links"><a href="/among_us/" class="project-link">→ play</a></div>
+      </li>
+
+      <li class="project-row reveal" data-type="game">
+        <span class="project-num">#003</span>
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-title">Joker Poker</h3>
+            <span class="project-status live">live</span>
+          </div>
+          <p class="project-desc">Texas Hold'em with friends, right in the browser. No accounts and no backend: one player hosts and the rest join with a room code.</p>
+          <div class="project-tags"><span class="tag">JS</span><span class="tag">WebRTC</span><span class="tag">Pixel art</span></div>
+        </div>
+        <div class="project-links"><a href="/joker_poker/" class="project-link">→ play</a></div>
+      </li>
+
+      <li class="project-row reveal" data-type="game">
+        <span class="project-num">#004</span>
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-title">No Confidence: Political Simulator</h3>
+            <span class="project-status live">live</span>
+          </div>
+          <p class="project-desc">Real-time politics strategy game on Roblox. Found a party, win elections, form coalitions and pass laws, all while the opposition plots a vote of no confidence. For 2–6 players or solo against AI.</p>
+          <div class="project-tags"><span class="tag">Luau</span><span class="tag">Roblox</span></div>
+        </div>
+        <div class="project-links"><a href="https://www.roblox.com/games/127468642857859/No-Confidence-Political-Simulator" target="_blank" rel="noopener" class="project-link">→ roblox</a></div>
+      </li>
+
+      <li class="project-row reveal" data-type="game">
+        <span class="project-num">#005</span>
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-title">The Oldest View</h3>
+            <span class="project-status live">live</span>
+          </div>
+          <p class="project-desc">First-person co-op horror for 1–4 players. Find keys and restore power in an abandoned underground mall, and escape from a creature that only moves when no one is looking.</p>
+          <div class="project-tags"><span class="tag">Luau</span><span class="tag">Roblox</span></div>
+        </div>
+        <div class="project-links"><a href="https://www.roblox.com/games/137642426136850/The-Oldest-View" target="_blank" rel="noopener" class="project-link">→ roblox</a></div>
+      </li>
+
+      <li class="project-row reveal" data-type="web">
+        <span class="project-num">#006</span>
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-title">Pulidoc</h3>
+            <span class="project-status live">live</span>
+          </div>
+          <p class="project-desc">Automatic Word formatter. Upload a .docx, pick a style and download it cleaned up: spacing, punctuation and headings. Everything runs in the browser, so no file is ever uploaded.</p>
+          <div class="project-tags"><span class="tag">JS</span><span class="tag">DOCX</span></div>
+        </div>
+        <div class="project-links"><a href="/pulidoc/" class="project-link">→ live demo</a></div>
+      </li>
+
+      <li class="project-row reveal" data-type="web">
+        <span class="project-num">#007</span>
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-title">Relievo</h3>
+            <span class="project-status live">live</span>
+          </div>
+          <p class="project-desc">Search for any region in the world and download its real heightmap as a PNG. Free, with no sign-up.</p>
+          <div class="project-tags"><span class="tag">JS</span><span class="tag">Maps</span></div>
+        </div>
+        <div class="project-links"><a href="/relievo/" class="project-link">→ live demo</a></div>
+      </li>
+
+      <li class="project-row reveal" data-type="web">
+        <span class="project-num">#008</span>
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-title">Black Flag Games</h3>
+            <span class="project-status live">live</span>
+          </div>
+          <p class="project-desc">A curated game library website, currently hosting 15 games available for download.</p>
+          <div class="project-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JS</span></div>
+        </div>
+        <div class="project-links"><a href="/black_flag_games/" class="project-link">→ live demo</a></div>
+      </li>
+
+      <li class="project-row reveal" data-type="mod">
+        <span class="project-num">#009</span>
+        <div class="project-main">
+          <div class="project-head">
+            <h3 class="project-title">Greater Project Mod</h3>
+            <span class="project-status done">released</span>
+          </div>
+          <p class="project-desc">A mod for Victoria II: Heart of Darkness that expands its mechanics and adds QoL improvements. My first real project.</p>
+          <div class="project-tags"><span class="tag">Lua</span><span class="tag">Modding</span></div>
+        </div>
+        <div class="project-links">
+          <a href="https://github.com/SpanishModder/Greater-Project-Mod" target="_blank" rel="noopener" class="project-link">→ github</a>
+          <a href="https://www.moddb.com/mods/greater-proyect-mod" target="_blank" rel="noopener" class="project-link">→ moddb</a>
+        </div>
+      </li>
+
+    </ol>
   </section>
 
   <hr class="section-divider" />

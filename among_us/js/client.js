@@ -84,12 +84,43 @@ const ID = c => "hullbreach-" + c;
 
 const AL = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-let peer;
-let conn;
+/*
+ * Servidores ICE. TIENEN que ser los mismos en host y jugadores.
+ * - STUN: descubre la IP pública para conectar directo.
+ * - TURN: reenvía el tráfico cuando la conexión directa es imposible
+ *   (NAT simétrico, datos móviles, redes de institutos/empresas).
+ * No uses credenciales TURN de Cloudflare copiadas a mano: caducan.
+ */
+const PEER_CFG = {
+  debug: 1,
+  config: {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" },
+      {
+        urls: [
+          "turn:eu-0.turn.peerjs.com:3478",
+          "turn:us-0.turn.peerjs.com:3478"
+        ],
+        username: "peerjs",
+        credential: "peerjsp"
+      }
+    ],
+    sdpSemantics: "unified-plan"
+  }
+};
+
+let peer = null;
+let conn = null;
 let room = localStorage.hbRoom || "";
 let isHost = false;
 let tries = 0;
 let lt = 0;
+
+// Cada intento de conexión tiene su "generación". Los eventos de
+// peers viejos (destruidos) comprueban esto y se ignoran.
+let gen = 0;
+let sigIv = 0;
 
 /* ---------------------------------------------------------
    MENSAJES DEL SERVIDOR
@@ -132,7 +163,10 @@ function onmsg(e) {
 
   else if (m.t === "err") {
     err(m.m);
-    $("#err2").textContent = m.m;
+    const e2 = $("#err2");
+    e2.textContent = m.m;
+    clearTimeout(e2._t);
+    e2._t = setTimeout(() => { e2.textContent = ""; }, 4000);
   }
 
   /* Sala inexistente */
@@ -145,6 +179,40 @@ function onmsg(e) {
   }
 }
 
+/* ---------------------------------------------------------
+   UTILIDADES DE CONEXIÓN
+   --------------------------------------------------------- */
+
+function killPeer() {
+  clearInterval(sigIv);
+  const c = conn, p = peer;
+  peer = conn = null;
+  try { c && c.close(); } catch (e) {}
+  try { p && p.destroy(); } catch (e) {}
+}
+
+function forget() {
+  tok = "";
+  localStorage.removeItem("hb");
+  localStorage.removeItem("hbRoom");
+}
+
+/*
+ * El servidor de señalización de PeerJS a veces corta la conexión
+ * (cortes de red, pestaña en segundo plano...). Las partidas ya
+ * conectadas siguen funcionando, pero nadie podría unirse ni
+ * reconectar, así que volvemos a conectar en cuanto se cae.
+ */
+function keepSignal(p, my) {
+  clearInterval(sigIv);
+  sigIv = setInterval(() => {
+    if (my !== gen || p.destroyed) return clearInterval(sigIv);
+    if (p.disconnected) {
+      try { p.reconnect(); } catch (e) {}
+    }
+  }, 3000);
+}
+
 /* =========================================================
    CREAR PARTIDA COMO HOST
    ========================================================= */
@@ -155,55 +223,32 @@ function onmsg(e) {
  * local simulado.
  */
 
-function hostGame(name) {
+function hostGame(name, attempt = 0) {
+  const my = ++gen;
+  killPeer();
+
   const code = Array.from(
     { length: 4 },
     () => AL[Math.random() * AL.length | 0]
   ).join("");
 
-  if (peer) {
-    try {
-      peer.destroy();
-    } catch (e) {}
-  }
+  const p = peer = new Peer(ID(code), PEER_CFG);
+  let opened = false;
 
-  peer = new Peer(ID(code), {
-    config: {
-      'iceServers': [
-        {
-          "urls": [
-            "stun:stun.cloudflare.com:3478"
-          ]
-        },
-        {
-          "urls": [
-            "turn:turn.cloudflare.com:3478?transport=udp",
-            "turn:turn.cloudflare.com:443?transport=udp",
-            "turn:turn.cloudflare.com:3478?transport=tcp",
-            "turn:turn.cloudflare.com:80?transport=tcp",
-            "turns:turn.cloudflare.com:5349?transport=tcp",
-            "turns:turn.cloudflare.com:443?transport=tcp"
-          ],
-          "username": "bc91b63e2b5d759f8eb9f3b58062439e0a0e15893d76317d833265ad08d6631099ce7c7087caabb31ad3e1c386424e3e",
-          "credential": "ebd71f1d3edbc2b0edae3cd5a6d82284aeb5c3b8fdaa9b8e3bf9cec683e0d45fe9f5b44e5145db3300f06c250a15b4a0"
-        }
-      ]
-    }
-  });
+  const to = setTimeout(() => {
+    if (my !== gen || opened) return;
+    killPeer();
+    err("Could not reach the matchmaking server. Check your connection and try again.");
+  }, 15000);
 
-  peer.on("error", e => {
-    if (e.type === "unavailable-id") {
-      hostGame(name);
-    } else {
-      err(
-        "Could not reach the matchmaking service (" +
-        e.type +
-        ")."
-      );
-    }
-  });
+  p.on("open", () => {
+    // "open" se repite tras cada reconexión al servidor de señalización.
+    if (my !== gen || opened) return;
 
-  peer.on("open", () => {
+    opened = true;
+    clearTimeout(to);
+    keepSignal(p, my);
+
     const h = {};
 
     isHost = true;
@@ -228,17 +273,23 @@ function hostGame(name) {
     });
   });
 
-  peer.on("connection", c => {
+  p.on("connection", c => {
+    if (my !== gen) return;
+
     const h = {};
+    let open = false;
 
     const sk = {
       readyState: 0,
-      send: s => c.send(s),
+      send: s => {
+        if (c.open) c.send(s);
+      },
       close: () => c.close(),
       on: (k, f) => h[k] = f
     };
 
     c.on("open", () => {
+      open = true;
       sk.readyState = 1;
       Host.onConn(sk);
     });
@@ -248,10 +299,39 @@ function hostGame(name) {
     });
 
     c.on("close", () => {
+      if (!open) return;
+      open = false;
       sk.readyState = 3;
-
       h.close && h.close();
     });
+
+    c.on("error", e => console.warn("[HOST] connection error", e));
+  });
+
+  p.on("disconnected", () => {
+    if (my === gen && opened && !p.destroyed) {
+      try { p.reconnect(); } catch (e) {}
+    }
+  });
+
+  p.on("error", e => {
+    if (my !== gen) return;
+
+    console.warn("[HOST] PeerJS error:", e.type, e);
+
+    // Una vez abierta la sala, los errores de señalización no
+    // afectan a la partida (keepSignal se encarga de reconectar).
+    if (opened) return;
+
+    clearTimeout(to);
+
+    if (e.type === "unavailable-id" && attempt < 5) {
+      hostGame(name, attempt + 1);
+      return;
+    }
+
+    killPeer();
+    err("Could not create the room (" + e.type + "). Try again.");
   });
 }
 
@@ -259,60 +339,79 @@ function hostGame(name) {
    UNIRSE A UNA PARTIDA
    ========================================================= */
 
+/*
+ * mode:
+ *   "join"   → el jugador pulsa "Join game" (los errores se muestran)
+ *   "retry"  → reconexión tras perder la conexión
+ *   "resume" → al cargar la página con una partida guardada (silencioso)
+ */
+function joinGame(code, then, mode = "join") {
+  const my = ++gen;
+  killPeer();
 
-function joinGame(code, then) {
   room = String(code).trim().toUpperCase();
+  isHost = false;
+  ws = null;
 
-  if (peer) {
-    try {
-      peer.destroy();
-    } catch (e) {}
-  }
+  // connecting → waiting (canal abierto, esperando respuesta) → ready
+  let state = "connecting";
+  let rto = 0;
 
-  let finished = false;
-  let connectionTimer;
-  let responseTimer;
+  const fail = (message, gone) => {
+    if (my !== gen || state === "ready" || state === "dead") return;
 
-  const cleanup = () => {
-    clearTimeout(connectionTimer);
-    clearTimeout(responseTimer);
+    state = "dead";
+    clearTimeout(to);
+    clearTimeout(rto);
+    killPeer();
+    ws = null;
+
+    console.warn("[JOIN] failed:", message);
+
+    if (mode === "resume") {
+      forget();
+    } else if (mode === "retry") {
+      if (gone) {
+        forget();
+        err("The room no longer exists.");
+      } else {
+        lost();
+      }
+    } else {
+      err(message);
+    }
   };
 
-  const fail = message => {
-    if (finished) return;
+  const to = setTimeout(
+    () => fail("Connection timed out. Check the room code or try another network."),
+    20000
+  );
 
-    finished = true;
-    cleanup();
+  const p = peer = new Peer(PEER_CFG);
 
-    console.error("[JOIN] FAILED:", message);
-    err(message);
-  };
+  p.on("open", () => {
+    if (my !== gen || conn) return;
 
-  peer = new Peer();
+    const c = conn = p.connect(ID(room), { reliable: true });
 
-  connectionTimer = setTimeout(() => {
-    fail("Connection timed out: PeerJS could not open the connection.");
-  }, 15000);
+    c.on("open", () => {
+      if (my !== gen || state !== "connecting") return;
 
-  peer.on("open", id => {
-    conn = peer.connect(ID(room), { reliable: true });
-
-    conn.on("open", () => {
-      if (finished) return;
-
-      clearTimeout(connectionTimer);
+      clearTimeout(to);
+      state = "waiting";
 
       ws = {
         readyState: 1,
-        send: s => conn.send(s)
+        send: s => {
+          if (c.open) c.send(s);
+        }
       };
 
-      tries = 0;
-
-      // The host should respond after receiving the join message.
-      responseTimer = setTimeout(() => {
-        fail("Connected to host, but no response was received.");
-      }, 10000);
+      // El host debería responder enseguida al mensaje inicial.
+      rto = setTimeout(
+        () => fail("Connected to the host, but it did not answer."),
+        10000
+      );
 
       try {
         then();
@@ -322,45 +421,54 @@ function joinGame(code, then) {
       }
     });
 
-    conn.on("data", d => {
-      clearTimeout(responseTimer);
+    c.on("data", d => {
+      if (my !== gen) return;
+
+      if (state === "waiting") {
+        clearTimeout(rto);
+        state = "ready";
+        tries = 0;
+        // Ya no necesitamos el servidor de señalización.
+        try { p.disconnect(); } catch (e) {}
+      }
 
       try {
         onmsg({ data: d });
       } catch (e) {
-        console.error("[JOIN] Error processing server message:", e);
-        fail("Error processing the host response. Check the console.");
+        console.error("[JOIN] Error processing host message:", e);
       }
     });
 
-    conn.on("error", e => {
-      console.error("[JOIN] Connection error:", e);
-      fail("PeerJS data connection failed.");
+    c.on("error", e => {
+      console.warn("[JOIN] connection error:", e);
+      if (state !== "ready") fail("Could not connect to the host.");
     });
 
-    conn.on("close", () => {
-      console.warn("[JOIN] Connection closed");
+    c.on("close", () => {
+      if (my !== gen) return;
 
-      if (!finished) {
-        fail("The connection to the host was closed.");
-      } else {
+      if (state === "ready") {
+        state = "dead";
+        ws = null;
         lost();
+      } else {
+        fail("The host closed the connection.");
       }
     });
   });
 
-  peer.on("error", e => {
-    console.error("[JOIN] PeerJS error:", e.type, e);
+  p.on("error", e => {
+    if (my !== gen) return;
 
-    fail(
-      e.type === "peer-unavailable"
-        ? "Room not found. Check whether the host is online."
-        : "PeerJS error: " + e.type
-    );
-  });
+    console.warn("[JOIN] PeerJS error:", e.type, e);
 
-  peer.on("disconnected", () => {
-    console.warn("[JOIN] Disconnected from the PeerJS signaling server");
+    if (state === "ready") return;
+
+    if (e.type === "peer-unavailable") {
+      fail("Room not found. Check the code and that the host is online.", true);
+    } else {
+      fail("Connection error (" + e.type + ").");
+    }
   });
 }
 
@@ -376,17 +484,16 @@ function lost() {
     return;
   }
 
-  if (tok && tries++ < 10) {
+  if (tok && room && tries++ < 8) {
+    err("Connection lost. Reconnecting…");
+
     lt = setTimeout(() => {
       lt = 0;
 
       joinGame(
         room,
-        () =>
-          send({
-            t: "rejoin",
-            tok
-          })
+        () => send({ t: "rejoin", tok }),
+        "retry"
       );
     }, 1500);
   } else {
@@ -394,15 +501,13 @@ function lost() {
       err("Lost connection to the host.");
     }
 
-    tok = "";
-
-    localStorage.removeItem("hb");
-    localStorage.removeItem("hbRoom");
+    forget();
   }
 }
 
 const fresh = () => {
   tok = "";
+  tries = 0;
 
   clearTimeout(lt);
   lt = 0;
@@ -417,11 +522,8 @@ const fresh = () => {
 if (tok && room) {
   joinGame(
     room,
-    () =>
-      send({
-        t: "rejoin",
-        tok
-      })
+    () => send({ t: "rejoin", tok }),
+    "resume"
   );
 }
 
@@ -479,10 +581,35 @@ $("#bh").onclick = () => {
 
 /* Copiar código */
 
-$("#cp").onclick = () => {
-  if (navigator.clipboard && S) {
-    navigator.clipboard.writeText(S.code);
+$("#cp").onclick = async () => {
+  const b = $("#cp");
+  const code = S ? S.code : $("#lc").textContent;
+
+  if (!code) return;
+
+  let ok = false;
+
+  try {
+    await navigator.clipboard.writeText(code);
+    ok = true;
+  } catch (e) {
+    // Alternativa para navegadores sin API de portapapeles
+    const t = document.createElement("textarea");
+    t.value = code;
+    document.body.appendChild(t);
+    t.select();
+    try { ok = document.execCommand("copy"); } catch (x) {}
+    t.remove();
   }
+
+  b.textContent = ok ? "Copied!" : "Copy failed";
+  b.classList.toggle("copied", ok);
+
+  clearTimeout(b._t);
+  b._t = setTimeout(() => {
+    b.textContent = "Copy";
+    b.classList.remove("copied");
+  }, 1500);
 };
 
 /* Empezar */
@@ -737,8 +864,8 @@ function ui() {
                   r.imp === null
                     ? ""
                     : r.imp
-                      ? " They were an Impostor."
-                      : " They were not an Impostor."
+                      ? " They were a Saboteur."
+                      : " They were not a Saboteur."
                 )
               : "NO ONE WAS EJECTED."
           )
@@ -844,8 +971,8 @@ function ui() {
   if (ph === "GAME_OVER") {
     $("#ow").textContent =
       S.win.team === "imp"
-        ? "IMPOSTORS WIN"
-        : "CREWMATES WIN";
+        ? "SABOTEURS WIN"
+        : "THE CREW WINS";
 
     $("#ow").className = S.win.team;
     $("#oy").textContent = S.win.why;
@@ -870,8 +997,8 @@ function ui() {
               <td class="${p.role}">
                 ${
                   p.role === "imp"
-                    ? "Impostor"
-                    : "Crewmate"
+                    ? "Saboteur"
+                    : "Crew"
                 }
 
               <td>
@@ -1284,7 +1411,7 @@ function hud() {
         ? `
           <br>
           <i class="imp">
-            You are an Impostor:
+            You are a Saboteur:
             fake tasks
           </i>
         `
@@ -1359,7 +1486,7 @@ function hud() {
       imp
         ? `
           <span class="imp">
-            YOU ARE AN IMPOSTOR
+            YOU ARE A SABOTEUR
           </span>
 
           <small style="font-size:22px">
@@ -1381,7 +1508,7 @@ function hud() {
         `
         : `
           <span class="crew">
-            YOU ARE A CREWMATE
+            YOU ARE CREW
           </span>
 
           <small style="font-size:22px">

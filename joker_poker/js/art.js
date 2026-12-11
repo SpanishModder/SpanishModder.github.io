@@ -14,7 +14,7 @@ const Art = (() => {
   const load = src => new Promise((ok, ko) => {
     const i = new Image();
     i.onload = () => ok(i);
-    i.onerror = () => ko(new Error("No se pudo cargar " + src));
+    i.onerror = () => ko(new Error(I18N.t("loadFail", { src })));
     i.src = src;
   });
 
