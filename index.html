@@ -3,9 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>bru.dev</title>
-  <meta name="description" content="Game developer & front-end dev. Portfolio and projects.">
+  <title>bru.dev | Free Browser Games &amp; Web Tools by an Indie Game Developer</title>
+  <meta name="description" content="Free browser games to play with friends (online poker, social deduction) and free web tools: a Word formatter and a real-world heightmap generator.">
   <link rel="canonical" href="https://spanishmodder.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bru.dev">
+  <meta property="og:title" content="bru.dev | Free browser games &amp; web tools">
+  <meta property="og:description" content="Free online games to play with friends and free web tools, made by an indie game developer.">
+  <meta property="og:url" content="https://spanishmodder.github.io/">
+  <meta property="og:image" content="https://spanishmodder.github.io/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0e0e0e">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://spanishmodder.github.io/#website",
+        "url": "https://spanishmodder.github.io/",
+        "name": "bru.dev",
+        "description": "Free browser games and web tools by an indie game developer.",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://spanishmodder.github.io/#person" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://spanishmodder.github.io/#person",
+        "name": "bru.dev",
+        "alternateName": "SpanishModder",
+        "url": "https://spanishmodder.github.io/portfolio/",
+        "jobTitle": "Game developer",
+        "sameAs": [
+          "https://github.com/SpanishModder",
+          "https://www.moddb.com/mods/greater-proyect-mod"
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -30,8 +70,30 @@
 
     main {
       width: 100%;
-      max-width: 360px;
+      max-width: 420px;
     }
+
+    h1 {
+      font-size: 1.1rem;
+      font-weight: normal;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .intro {
+      margin-top: 1rem;
+      color: #8a8a8a;
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    .group {
+      color: var(--dim);
+      font-size: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .group:first-child { margin-top: 0; }
 
     .header {
       margin-bottom: 2rem;
@@ -100,36 +162,42 @@
 <body>
   <main>
     <div class="header">
-      <div class="name">bru.dev</div>
+      <h1 class="name">bru.dev</h1>
       <div class="tagline">game developer / front-end</div>
+      <p class="intro">Free games you can play with friends right in your browser, and small free web tools. No sign-up and no downloads.</p>
     </div>
 
     <hr class="divider">
 
     <nav>
+      <div class="group">// games</div>
       <div class="link-row">
-        <a href="/portfolio/">portfolio</a>
-        <span class="link-desc">projects & work</span>
-      </div>
-      <div class="link-row">
-        <a href="/black_flag_games/">black flag games</a>
-        <span class="link-desc">game downloader</span>
-      </div>
-      <div class="link-row">
-        <a href="/relievo/">relievo</a>
-        <span class="link-desc">free heightmap creator</span>
-      </div>
-      <div class="link-row">
-        <a href="/pulidoc/">pulidoc</a>
-        <span class="link-desc">automatic word formatter</span>
+        <a href="/joker_poker/">joker poker</a>
+        <span class="link-desc">online poker with friends</span>
       </div>
       <div class="link-row">
         <a href="/among_us/">hull breach</a>
         <span class="link-desc">social deduction game</span>
       </div>
+	  <div class="link-row">
+        <a href="/among_us/">black flag games</a>
+        <span class="link-desc">game launcher</span>
+      </div>
+
+      <div class="group">// tools</div>
       <div class="link-row">
-        <a href="/joker_poker/">joker poker</a>
-        <span class="link-desc">classic poker game</span>
+        <a href="/pulidoc/">pulidoc</a>
+        <span class="link-desc">free word formatter</span>
+      </div>
+      <div class="link-row">
+        <a href="/relievo/">relievo</a>
+        <span class="link-desc">free heightmap generator</span>
+      </div>
+
+      <div class="group">// me</div>
+      <div class="link-row">
+        <a href="/portfolio/">portfolio</a>
+        <span class="link-desc">projects &amp; contact</span>
       </div>
     </nav>
 

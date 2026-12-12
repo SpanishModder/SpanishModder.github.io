@@ -232,6 +232,39 @@ kbd {
   from { opacity: 0; transform: translateX(-12px); }
 }
 
+/* Texto "sobre el juego" (también ayuda al SEO) */
+.about-game {
+  width: min(860px, 100%);
+  margin-top: 12px;
+  padding: 18px 4px 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b8c6e6;
+  border-top: 3px solid #ffffff14;
+}
+
+.about-game h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.about-game p { margin: 0 0 10px; color: #b8c6e6; }
+.about-game b { color: var(--text); }
+.about-game a { color: var(--amber); }
+
+.about-game details {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  background: #1c284080;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+.about-game summary { cursor: pointer; font-weight: 700; color: var(--text); }
+.about-game details p { margin: 6px 0 0; }
+.about-game .more { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
 .how-grid {
   display: grid;
   grid-template-columns: 1fr;

@@ -24,7 +24,8 @@ const I18N = (() => {
 
   const DICT = {
     es: {
-      metaDesc: "Texas Hold'em online con amigos, directo en el navegador.",
+      metaTitle: "Joker Poker: póker online gratis con amigos | Texas Hold'em",
+      metaDesc: "Juega al póker Texas Hold'em online gratis con tus amigos, directo en el navegador. Sin registro ni descargas: crea una sala y comparte el código. De 2 a 8 jugadores.",
       loading: "CARGANDO...",
       ad: "PUBLICIDAD",
 
@@ -44,6 +45,12 @@ const I18N = (() => {
         "<li>Con 0 fichas quedas eliminado. Gana el último en pie.</li>" +
         "<li>Tienes 30 segundos por turno: si se acaba, pasas o te retiras.</li>",
       credits: "Fuente m6x11 por Daniel Linssen · Estilo inspirado en Balatro",
+      about: "¿QUÉ ES JOKER POKER?",
+      aboutHtml:
+        "<p><b>Joker Poker</b> es un juego de <b>póker Texas Hold'em online gratis</b> para jugar con amigos desde el navegador, en el ordenador o en el móvil.</p>" +
+        "<p>No hace falta registrarse ni descargar nada: crea una sala, comparte el código o el enlace y empieza a jugar. Las partidas son privadas, de 2 a 8 jugadores, y se juegan con fichas virtuales, sin dinero real.</p>" +
+        "<p>El navegador del anfitrión hace de servidor y los demás se conectan directamente a él (P2P).</p>" +
+        "<p class=\"more\">Hecho por <a href=\"/\">bru.dev</a> · <a href=\"/among_us/\">Hull Breach</a>, otro juego online con amigos</p>",
 
       // ajustes
       language: "IDIOMA",
@@ -142,7 +149,8 @@ const I18N = (() => {
     },
 
     en: {
-      metaDesc: "Online Texas Hold'em with friends, right in your browser.",
+      metaTitle: "Joker Poker: Free Online Poker with Friends | Texas Hold'em",
+      metaDesc: "Play free Texas Hold'em poker online with your friends, right in your browser. No sign-up, no downloads: create a room and share the code. 2 to 8 players.",
       loading: "LOADING...",
       ad: "ADVERTISEMENT",
 
@@ -161,6 +169,12 @@ const I18N = (() => {
         "<li>At 0 chips you're out. Last one standing wins.</li>" +
         "<li>You have 30 seconds per turn: when it runs out, you check or fold.</li>",
       credits: "m6x11 font by Daniel Linssen · Style inspired by Balatro",
+      about: "WHAT IS JOKER POKER?",
+      aboutHtml:
+        "<p><b>Joker Poker</b> is a <b>free online Texas Hold'em poker</b> game to play with friends in your browser, on desktop or mobile.</p>" +
+        "<p>No sign-up and nothing to download: create a room, share the code or link and start playing. Games are private, for 2 to 8 players, and use virtual chips only, no real money.</p>" +
+        "<p>The host's browser acts as the server and everyone else connects straight to it (P2P).</p>" +
+        "<p class=\"more\">Made by <a href=\"/\">bru.dev</a> · <a href=\"/among_us/\">Hull Breach</a>, another online game to play with friends</p>",
 
       language: "LANGUAGE",
       volume: "VOLUME",
@@ -251,7 +265,15 @@ const I18N = (() => {
   };
 
   /* ---------- detección ---------- */
+  // ?lang=es / ?lang=en tiene prioridad: cada idioma tiene su propia URL
+  // para que Google indexe las dos versiones (ver hreflang en index.html).
+  const urlLang = new URLSearchParams(location.search).get("lang");
+
   function detect() {
+    if (LANGS.includes(urlLang)) {
+      localStorage.jpLang = urlLang;
+      return urlLang;
+    }
     const saved = localStorage.jpLang;
     if (LANGS.includes(saved)) return saved;
     const prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
@@ -292,13 +314,27 @@ const I18N = (() => {
 
   function apply(root = document) {
     document.documentElement.lang = lang;
-    const md = document.querySelector('meta[name="description"]');
-    if (md) md.content = t("metaDesc");
+    setMeta();
     root.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
     root.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
     root.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
     root.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
     root.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  }
+
+  /* ---------- SEO: título, descripción y URL canónica según idioma ---------- */
+  const BASE = "https://spanishmodder.github.io/joker_poker/";
+  const urlFor = l => l === "es" ? BASE : BASE + "?lang=" + l;
+
+  function setMeta() {
+    document.title = t("metaTitle");
+    const put = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+    put('meta[name="description"]', "content", t("metaDesc"));
+    put('meta[property="og:title"]', "content", t("metaTitle"));
+    put('meta[property="og:description"]', "content", t("metaDesc"));
+    put('meta[property="og:url"]', "content", urlFor(lang));
+    put('meta[property="og:locale"]', "content", LOCALE[lang].replace("-", "_"));
+    put('link[rel="canonical"]', "href", urlFor(lang));
   }
 
   function set(l) {

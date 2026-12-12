@@ -3,8 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hull Breach</title>
-<meta name="description" content="Hull Breach: a free browser social deduction game. Repair the Meridian with your crew, and find the saboteurs before it's too late.">
+<title>Hull Breach: Free Online Social Deduction Game with Friends</title>
+<meta name="description" content="Play Hull Breach free in your browser: an online social deduction game for 4+ friends. Repair the ship, find the saboteurs and vote them out. No download, no sign-up.">
+<link rel="canonical" href="https://spanishmodder.github.io/among_us/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="bru.dev">
+<meta property="og:title" content="Hull Breach: Free Online Social Deduction Game">
+<meta property="og:description" content="Repair the ship with your crew and find the saboteurs before it's too late. Free, in the browser, no download.">
+<meta property="og:url" content="https://spanishmodder.github.io/among_us/">
+<meta property="og:image" content="https://spanishmodder.github.io/among_us/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Hull Breach",
+  "url": "https://spanishmodder.github.io/among_us/",
+  "image": "https://spanishmodder.github.io/among_us/og-image.png",
+  "description": "Free online social deduction game for the browser. The crew repairs the ship while hidden saboteurs try to take them out. Talk, accuse and vote.",
+  "inLanguage": "en",
+  "genre": ["Social deduction", "Party game", "Multiplayer"],
+  "gamePlatform": "Web browser",
+  "playMode": "MultiPlayer",
+  "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 4 },
+  "applicationCategory": "Game",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "author": { "@type": "Person", "name": "bru.dev", "url": "https://spanishmodder.github.io/" }
+}
+</script>
 <link rel="stylesheet" href="style.css">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
@@ -55,6 +88,25 @@
     </div>
   </div>
   </div>
+
+  <section class="about-game">
+    <h2>A free online social deduction game</h2>
+    <p><b>Hull Breach</b> is a multiplayer game you play in your browser with 4 or more friends. Nothing to download and no account needed: one player creates a room and the others join with the 4-letter code.</p>
+    <p>The crew of the Meridian has to fix the ship's systems. Some of them are saboteurs. They pick off the crew one by one, hide in the vents and try to blend in. When a body is found, everyone meets to talk, accuse and vote someone out the airlock.</p>
+    <details>
+      <summary>Is Hull Breach free?</summary>
+      <p>Yes. It's completely free and runs in any modern browser on PC or laptop.</p>
+    </details>
+    <details>
+      <summary>How many players do I need?</summary>
+      <p>At least 4. The host can pick 1 to 3 saboteurs, the kill cooldown and whether ejections reveal roles.</p>
+    </details>
+    <details>
+      <summary>How does it work without a server?</summary>
+      <p>The host's browser runs the game and the other players connect straight to it with WebRTC (peer-to-peer).</p>
+    </details>
+    <p class="more">Made by <a href="/">bru.dev</a> · Also try <a href="/joker_poker/">Joker Poker</a>, free online poker with friends.</p>
+  </section>
 </div>
 
 <!-- ================= LOBBY ================= -->
