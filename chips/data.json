@@ -1,6 +1,12 @@
 {
   "version": 1,
-  "players": [],
+  "players": [
+    {
+      "id": "pmxm3ycrjom86",
+      "name": "Bruno",
+      "balance": -818
+    }
+  ],
   "matches": [],
   "debts": []
 }
