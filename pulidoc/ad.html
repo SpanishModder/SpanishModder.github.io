@@ -27,7 +27,7 @@
     window.pdFail = function () { try { parent.postMessage({ pdAdFail: id }, location.origin); } catch (e) {} };
     window.atOptions = { 'key': u.key, 'format': 'iframe', 'height': u.h, 'width': u.w, 'params': {} };
     // synchronous load, same as the original Adsterra snippet
-    document.write('<script data-cfasync="false" src="https://bellnewyork.org/22/' + u.key + '" onerror="pdFail()"><\/script>');
+    document.write('<script data-cfasync="false" src="https://www.highperformanceformat.com/' + u.key + '/invoke.js" onerror="pdFail()"><\/script>');
   })();
 </script>
 </body>

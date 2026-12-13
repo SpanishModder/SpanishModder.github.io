@@ -20,11 +20,6 @@ const Ads = (() => {
     banner: { w: 728, h: 90 }
   };
 
-  // Impide que un anuncio redirija la pestaña del juego (las ventanas
-  // nuevas sí se permiten). Si notas que dejan de mostrarse anuncios,
-  // prueba a ponerlo en false.
-  const SANDBOX = true;
-
   // Recarga del anuncio de la pantalla final como mucho cada X ms
   const REFRESH_MIN_MS = 60000;
 
@@ -49,7 +44,6 @@ const Ads = (() => {
     f.title = I18N.t("ad");
     f.setAttribute("scrolling", "no");
     f.setAttribute("frameborder", "0");
-    if (SANDBOX) f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms");
     f.src = "ad.html?u=" + slot.dataset.ad + "&id=" + id;
     box.appendChild(f);
 
