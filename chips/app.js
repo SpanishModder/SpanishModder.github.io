@@ -345,7 +345,7 @@
     });
     const debts = openDebts().map(d => `${d.debtorName} → ${d.creditorName}: ${fmt(pending(d))}`);
     const last = data.matches[data.matches.length - 1];
-    const text = [`🃏 Fichas${last ? " · " + dayStr(last.date) : ""}`, "", ...lines, ...(debts.length ? ["", "Deudas:", ...debts] : [])].join("\n");
+    const text = [`${last ? " · " + dayStr(last.date) : ""}`, "", ...lines, ...(debts.length ? ["", "Deudas:", ...debts] : [])].join("\n");
     try {
       await navigator.clipboard.writeText(text);
     } catch (e) {
