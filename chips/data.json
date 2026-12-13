@@ -1,6 +1,194 @@
 {
   "version": 1,
-  "players": [],
-  "matches": [],
+  "players": [
+    {
+      "id": "pmxm3ycrjom86",
+      "name": "Bruno",
+      "balance": -818
+    },
+    {
+      "id": "pmxm3yxd1h4uq",
+      "name": "Dani M.",
+      "balance": 2183
+    },
+    {
+      "id": "pmxm3z8nd01us",
+      "name": "Dani S.",
+      "balance": 559
+    },
+    {
+      "id": "pmxm3ziuci5hf",
+      "name": "Sergio",
+      "balance": 1524
+    },
+    {
+      "id": "pmxm3zy0953j1",
+      "name": "Juan",
+      "balance": -1425
+    },
+    {
+      "id": "pmxm407sfvw1v",
+      "name": "Iván F.",
+      "balance": 53
+    },
+    {
+      "id": "pmxm40hm3acr4",
+      "name": "Marcos",
+      "balance": 1685
+    },
+    {
+      "id": "pmxm40v7fg1nt",
+      "name": "Luis",
+      "balance": -1656
+    },
+    {
+      "id": "pmxm415ozwchb",
+      "name": "Iván G.",
+      "balance": 935
+    },
+    {
+      "id": "pmxm41drtdolk",
+      "name": "Diego",
+      "balance": 363
+    },
+    {
+      "id": "pmxm41otp5kb5",
+      "name": "Iván G. M.",
+      "balance": 1762
+    },
+    {
+      "id": "pmxm4208zcx8e",
+      "name": "Rodrigo",
+      "balance": 202
+    }
+  ],
+  "matches": [
+    {
+      "id": "mmxm47lnqwicq",
+      "date": "2026-12-13T17:25:56.198Z",
+      "entries": [
+        {
+          "pid": "pmxm3ycrjom86",
+          "name": "Bruno",
+          "before": -818,
+          "start": 0,
+          "loans": [],
+          "p2p": [],
+          "final": 0,
+          "after": -818
+        },
+        {
+          "pid": "pmxm3yxd1h4uq",
+          "name": "Dani M.",
+          "before": 2183,
+          "start": 455,
+          "loans": [],
+          "p2p": [],
+          "final": 455,
+          "after": 2183
+        },
+        {
+          "pid": "pmxm3z8nd01us",
+          "name": "Dani S.",
+          "before": 559,
+          "start": 455,
+          "loans": [],
+          "p2p": [],
+          "final": 455,
+          "after": 559
+        },
+        {
+          "pid": "pmxm3ziuci5hf",
+          "name": "Sergio",
+          "before": 1524,
+          "start": 455,
+          "loans": [],
+          "p2p": [],
+          "final": 455,
+          "after": 1524
+        },
+        {
+          "pid": "pmxm3zy0953j1",
+          "name": "Juan",
+          "before": -1425,
+          "start": 0,
+          "loans": [],
+          "p2p": [],
+          "final": 0,
+          "after": -1425
+        },
+        {
+          "pid": "pmxm407sfvw1v",
+          "name": "Iván F.",
+          "before": 53,
+          "start": 53,
+          "loans": [],
+          "p2p": [],
+          "final": 53,
+          "after": 53
+        },
+        {
+          "pid": "pmxm40hm3acr4",
+          "name": "Marcos",
+          "before": 1685,
+          "start": 455,
+          "loans": [],
+          "p2p": [],
+          "final": 455,
+          "after": 1685
+        },
+        {
+          "pid": "pmxm40v7fg1nt",
+          "name": "Luis",
+          "before": -1656,
+          "start": 0,
+          "loans": [],
+          "p2p": [],
+          "final": 0,
+          "after": -1656
+        },
+        {
+          "pid": "pmxm415ozwchb",
+          "name": "Iván G.",
+          "before": 935,
+          "start": 455,
+          "loans": [],
+          "p2p": [],
+          "final": 455,
+          "after": 935
+        },
+        {
+          "pid": "pmxm41drtdolk",
+          "name": "Diego",
+          "before": 363,
+          "start": 363,
+          "loans": [],
+          "p2p": [],
+          "final": 363,
+          "after": 363
+        },
+        {
+          "pid": "pmxm41otp5kb5",
+          "name": "Iván G. M.",
+          "before": 1762,
+          "start": 455,
+          "loans": [],
+          "p2p": [],
+          "final": 455,
+          "after": 1762
+        },
+        {
+          "pid": "pmxm4208zcx8e",
+          "name": "Rodrigo",
+          "before": 202,
+          "start": 202,
+          "loans": [],
+          "p2p": [],
+          "final": 202,
+          "after": 202
+        }
+      ]
+    }
+  ],
   "debts": []
 }
