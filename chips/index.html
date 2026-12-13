@@ -4,73 +4,74 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#2a170d">
+  <meta name="theme-color" content="#1e2b2d">
   <title>La Banca · Fichas</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="../joker_poker/m6x11.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="rail">
-    <div class="rail-in">
+  <!-- fondo animado (shader de /joker_poker) + capa CRT -->
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="crt" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="top-in">
       <div class="brand">
-        <span class="brand-suit">♠</span>
+        <span class="chip joker" aria-hidden="true"></span>
         <div>
-          <h1>La Banca</h1>
+          <h1 class="logo" aria-label="La Banca"><span>L</span><span>A</span> <span>B</span><span>A</span><span>N</span><span>C</span><span>A</span></h1>
           <p class="brand-sub">Libro de fichas de la mesa</p>
         </div>
       </div>
-      <button id="lockBtn" class="btn brass" type="button">Editar</button>
+      <button id="lockBtn" class="btn orange" type="button">Editar</button>
     </div>
-    <p id="status" class="status" role="status"></p>
   </header>
 
   <main>
     <!-- CLASIFICACIÓN -->
     <section class="panel">
-      <h2 class="ph"><span>♣</span> Clasificación</h2>
+      <h2 class="ph blue">Clasificación</h2>
       <ol id="standings" class="board"></ol>
       <p class="empty" id="noPlayers" hidden>La mesa está vacía. Todavía no hay jugadores.</p>
       <div class="copy-row">
         <label class="toggle"><input type="checkbox" id="copyDelta"><span class="tg"></span> Incluir cambio de la última partida</label>
-        <button id="copyBtn" class="btn brass" type="button">Copiar tabla</button>
+        <button id="copyBtn" class="btn blue" type="button">Copiar tabla</button>
       </div>
     </section>
 
     <!-- DEUDAS ENTRE JUGADORES -->
     <section class="panel" id="debtsCard" hidden>
-      <h2 class="ph"><span>♦</span> Deudas</h2>
+      <h2 class="ph red">Deudas</h2>
       <ul id="debts" class="debts"></ul>
     </section>
 
     <!-- PARTIDA EN CURSO -->
     <section class="panel edit-only" id="matchCard" hidden>
-      <h2 class="ph"><span>♥</span> Partida en curso</h2>
+      <h2 class="ph orange">Partida en curso</h2>
       <p class="hint">Cada jugador saca <b>455</b> de su reserva (o lo que tenga, si es menos). La banca presta hasta dejar a un jugador en <b>−2.000</b>; a partir de ahí solo pueden prestarle otros jugadores, y eso queda como deuda. El borrador se guarda en este dispositivo.</p>
       <div id="matchRows" class="seats"></div>
       <div id="matchCheck" class="tray"></div>
       <div class="actions">
-        <button id="clearDraft" class="btn ghost" type="button">Vaciar</button>
-        <button id="saveMatch" class="btn brass big" type="button">Guardar partida</button>
+        <button id="clearDraft" class="btn red" type="button">Vaciar</button>
+        <button id="saveMatch" class="btn blue big" type="button">Guardar partida</button>
       </div>
     </section>
 
     <!-- JUGADORES -->
     <section class="panel edit-only" id="playersCard" hidden>
-      <h2 class="ph"><span>♠</span> Jugadores</h2>
+      <h2 class="ph green">Jugadores</h2>
       <form id="addForm" class="add">
         <input id="newName" type="text" placeholder="Nombre" maxlength="30" required autocomplete="off">
         <input id="newChips" type="number" placeholder="Fichas iniciales" step="1" min="-2000" inputmode="numeric" required>
-        <button class="btn brass" type="submit">Sentar</button>
+        <button class="btn green" type="submit">Sentar</button>
       </form>
       <ul id="playerList" class="plist"></ul>
     </section>
 
     <!-- HISTORIAL -->
     <section class="panel">
-      <h2 class="ph"><span>♣</span> Historial</h2>
+      <h2 class="ph purple">Historial</h2>
       <div id="history"></div>
       <p class="empty" id="noHistory" hidden>Aún no se ha jugado ninguna partida.</p>
     </section>
@@ -78,12 +79,13 @@
 
   <footer class="foot">♠ ♥ ♦ ♣</footer>
 
-  <!-- DESBLOQUEO: una carta -->
-  <dialog id="lockDlg" class="card-dlg">
-    <form id="lockForm">
-      <span class="corner tl">A<br>♠</span>
-      <span class="corner br">A<br>♠</span>
-      <h2>Abrir la banca</h2>
+  <p id="status" class="status" role="status"></p>
+
+  <!-- DESBLOQUEO -->
+  <dialog id="lockDlg" class="dlg">
+    <form id="lockForm" class="panel">
+      <span class="card-back" aria-hidden="true"></span>
+      <h2 class="ph red">Abrir la banca</h2>
       <p>Pega un <b>token de GitHub</b> con permiso de escritura en el repositorio. Se guarda solo en este navegador.</p>
       <details>
         <summary>Cómo crear el token</summary>
@@ -97,12 +99,13 @@
       <input id="tokenInput" type="password" placeholder="github_pat_…" autocomplete="off" required>
       <p id="lockErr" class="err" hidden></p>
       <div class="actions">
-        <button id="tokenCancel" type="button" class="btn ink-ghost">Cancelar</button>
-        <button id="tokenOk" type="submit" class="btn ink">Desbloquear</button>
+        <button id="tokenCancel" type="button" class="btn dark">Cancelar</button>
+        <button id="tokenOk" type="submit" class="btn orange">Desbloquear</button>
       </div>
     </form>
   </dialog>
 
+  <script src="../joker_poker/js/bg.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -52,11 +52,16 @@
   const toB64 = s => { let b = ""; for (const x of new TextEncoder().encode(s)) b += String.fromCharCode(x); return btoa(b); };
   const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
 
+  let statusTimer = 0;
   function status(msg, kind = "") {
     const el = $("#status");
     el.textContent = msg;
     el.className = "status " + kind;
+    clearTimeout(statusTimer);
+    if (kind === "ok") statusTimer = setTimeout(() => status(""), 2500);
   }
+  // remolino del fondo (/joker_poker/js/bg.js), si está cargado
+  const pulse = () => { if (typeof BG !== "undefined") BG.pulse(3); };
 
   function headers() {
     const h = { Accept: "application/vnd.github+json" };
@@ -120,6 +125,7 @@
       sha = (await r.json()).content.sha;
       data = next;
       status("Guardado ✓", "ok");
+      pulse();
       render();
       return true;
     } catch (e) {
@@ -202,19 +208,19 @@
     $("#debtsCard").hidden = !list.length;
     $("#debts").innerHTML = list.map(d =>
       `<li data-id="${d.id}">
-        <span class="chip sm c5">${esc(initials(d.debtorName))}</span>
+        <span class="chip sm i0">${esc(initials(d.debtorName))}</span>
         <span class="txt"><b>${esc(d.debtorName)}</b> debe <span class="amt">${fmt(pending(d))}</span> a <b>${esc(d.creditorName)}</b>
           <span class="when">Préstamo del ${dayStr(d.date)}${d.paid ? ` · ya devueltas ${fmt(d.paid)} de ${fmt(d.amount)}` : ""}</span></span>
-        ${editing() ? `<button class="btn mini ghost" type="button" data-act="pay">Saldar</button>` : ""}
+        ${editing() ? `<button class="btn mini green" type="button" data-act="pay">Saldar</button>` : ""}
       </li>`
     ).join("");
   }
 
   function renderPlayers() {
     $("#playerList").innerHTML = data.players.map((p, i) =>
-      `<li data-pid="${p.id}"><span class="chip sm c${(i % 6) + 1}">${esc(initials(p.name))}</span><span class="name">${esc(p.name)}</span><span class="v">${fmt(p.balance)}</span>` +
-      `<button class="btn mini ghost" data-act="rename" type="button">Renombrar</button>` +
-      `<button class="btn mini ghost danger" data-act="delete" type="button">Borrar</button></li>`
+      `<li data-pid="${p.id}"><span class="chip sm i${i % 6}">${esc(initials(p.name))}</span><span class="name">${esc(p.name)}</span><span class="v${p.balance < 0 ? " neg" : ""}">${fmt(p.balance)}</span>` +
+      `<button class="btn mini dark" data-act="rename" type="button">Renombrar</button>` +
+      `<button class="btn mini red" data-act="delete" type="button">Borrar</button></li>`
     ).join("");
   }
 
@@ -232,7 +238,7 @@
       const lenders = data.players.filter(x => x.id !== p.id).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
       return `<div class="seat${d.play ? "" : " out"}" data-pid="${p.id}">
         <div class="seat-head">
-          <span class="chip sm c${(i % 6) + 1}">${esc(initials(p.name))}</span>
+          <span class="chip sm i${i % 6}">${esc(initials(p.name))}</span>
           <label class="toggle"><input type="checkbox" data-act="play"${d.play ? " checked" : ""}><span class="tg"></span>${esc(p.name)}</label>
           <span class="meta">saldo ${fmt(p.balance)}<br>empieza con <b>${fmt(startOf(p))}</b></span>
         </div>
@@ -241,7 +247,7 @@
             <label>Préstamo de la banca</label>
             <div class="inline">
               <input type="number" min="1" max="${room}" step="1" inputmode="numeric" placeholder="${room ? "Cantidad" : "Sin crédito"}" data-act="loanval"${room ? "" : " disabled"}>
-              <button class="btn mini brass" type="button" data-act="addloan"${room ? "" : " disabled"}>+</button>
+              <button class="btn blue add-btn" type="button" data-act="addloan" aria-label="Añadir préstamo de la banca"${room ? "" : " disabled"}>+</button>
             </div>
             <div class="note${room ? "" : " stop"}">${room ? `puede pedir hasta ${fmt(room)}` : "Llegó a −2.000: solo le pueden prestar jugadores"}</div>
             <div class="tokens">${bank}</div>
@@ -253,7 +259,7 @@
             </div>
             <div class="inline p2p-amt">
               <input type="number" min="1" step="1" inputmode="numeric" placeholder="Cantidad" data-act="p2pval"${lenders ? "" : " disabled"}>
-              <button class="btn mini brass" type="button" data-act="addp2p"${lenders ? "" : " disabled"}>+</button>
+              <button class="btn purple add-btn" type="button" data-act="addp2p" aria-label="Añadir préstamo de jugador"${lenders ? "" : " disabled"}>+</button>
             </div>
             <div class="tokens">${p2p}</div>
           </div>
@@ -314,7 +320,7 @@
           `<td>${e.loans.length ? fmt(sum(e.loans)) : "—"}</td><td class="small">${p2p || "—"}</td><td>${fmt(e.final)}</td>` +
           `<td class="${tone(dv)}"><b>${signed(dv)}</b></td><td><b>${fmt(e.after)}</b></td></tr>`;
       }).join("");
-      const undo = i === 0 && editing() ? `<div class="actions"><button class="btn mini ghost danger" type="button" data-act="undo">Deshacer esta partida</button></div>` : "";
+      const undo = i === 0 && editing() ? `<div class="actions"><button class="btn mini red" type="button" data-act="undo">Deshacer esta partida</button></div>` : "";
       return `<details class="match"${i === 0 ? " open" : ""}><summary><span class="d">${dateStr(m.date)}</span><span class="n">${m.entries.length} jugadores</span></summary>
         <div class="inner"><table class="tbl"><thead><tr><th>Jugador</th><th>Antes</th><th>Inicio</th><th>Banca</th><th>De jugadores</th><th>Final</th><th>Cambio</th><th>Saldo</th></tr></thead>
         <tbody>${rows}</tbody></table>${undo}</div></details>`;
