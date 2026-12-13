@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Advertisement</title>
+<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style>
+</head>
+<body>
+<!--
+  Container for ONE ad. lib/ads.js loads it in an iframe with ?u=<unit>&id=...
+  so every Adsterra code gets its own `atOptions` (otherwise they overwrite
+  each other) and is served from your own domain.
+-->
+<script>
+  (function () {
+    var UNITS = {
+      leader: { key: "58aeeb7b6df470911847a4898053672a", w: 728, h: 90 },
+      sky:    { key: "970225a8aa78cc9d11565ab92df5a43c", w: 160, h: 600 },
+      box:    { key: "cd2afcfb923f3df61f2470960f1c07e8", w: 300, h: 250 },
+      mobile: { key: "b4d94d924fb15e03d6c78223716379e1", w: 320, h: 50 }
+    };
+    var q = new URLSearchParams(location.search);
+    var u = UNITS[q.get("u")];
+    var id = String(q.get("id") || "").replace(/[^a-z0-9]/gi, "");
+    if (!u) return;
+    window.pdFail = function () { try { parent.postMessage({ pdAdFail: id }, location.origin); } catch (e) {} };
+    window.atOptions = { 'key': u.key, 'format': 'iframe', 'height': u.h, 'width': u.w, 'params': {} };
+    // synchronous load, same as the original Adsterra snippet
+    document.write('<script data-cfasync="false" src="https://bellnewyork.org/22/' + u.key + '" onerror="pdFail()"><\/script>');
+  })();
+</script>
+</body>
+</html>
