@@ -291,7 +291,7 @@ h1, h2, h3 { font-family: var(--serif); text-wrap: balance; line-height: 1.1; le
 
 /* ===== 8b. Download screen ===== */
 .dl-modal {
-  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem;
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; overflow-y: auto;
   background: rgba(20, 16, 12, .55); backdrop-filter: blur(3px); animation: fade .2s var(--ease-out);
 }
 .dl-card {

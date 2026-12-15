@@ -108,7 +108,8 @@
       await Net.host(handlers);
       Net.send({ t: "join", name: myName() });
     } catch (e) {
-      say("#menuMsg", "noBroker", { err: e.type || e.message });
+      if (e.key) say("#menuMsg", e.key, e.vars);
+      else say("#menuMsg", "noBroker", { err: e.type || e.message });
     }
     joining = false;
   }
@@ -465,7 +466,7 @@
     $("#loading").hidden = true;
     Ads.start();   // los anuncios, después de que el juego esté listo
 
-    if (typeof Peer === "undefined") {
+    if (typeof Peer === "undefined" || typeof RTC === "undefined") {
       say("#menuMsg", "noPeer");
       return;
     }

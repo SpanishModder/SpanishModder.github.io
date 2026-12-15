@@ -58,16 +58,15 @@ const show = (id, v) => {
   $("#" + id).hidden = !v;
 };
 
+// Los mensajes de progreso (acaban en "…") se quedan hasta el siguiente.
+let errT = 0;
 const err = m => {
-  if (m != "") {
-    $("#err").hidden = false;
-  }
-
+  clearTimeout(errT);
   $("#err").textContent = m || "";
-
-  setTimeout(function () {
-    $("#err").hidden = true;
-  }, 2000);
+  $("#err").hidden = !m;
+  if (m && !m.endsWith("…")) {
+    errT = setTimeout(() => { $("#err").hidden = true; }, 8000);
+  }
 };
 
 const dist = (a, b) =>
@@ -84,31 +83,7 @@ const ID = c => "hullbreach-" + c;
 
 const AL = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-/*
- * Servidores ICE. TIENEN que ser los mismos en host y jugadores.
- * - STUN: descubre la IP pública para conectar directo.
- * - TURN: reenvía el tráfico cuando la conexión directa es imposible
- *   (NAT simétrico, datos móviles, redes de institutos/empresas).
- * No uses credenciales TURN de Cloudflare copiadas a mano: caducan.
- */
-const PEER_CFG = {
-  debug: 1,
-  config: {
-    iceServers: [
-      { urls: "stun:stun.l.google.com:19302" },
-      { urls: "stun:stun.cloudflare.com:3478" },
-      {
-        urls: [
-          "turn:eu-0.turn.peerjs.com:3478",
-          "turn:us-0.turn.peerjs.com:3478"
-        ],
-        username: "peerjs",
-        credential: "peerjsp"
-      }
-    ],
-    sdpSemantics: "unified-plan"
-  }
-};
+// Los servidores STUN/TURN están en ../net/rtc.js (compartido con joker_poker)
 
 let peer = null;
 let conn = null;
@@ -120,7 +95,7 @@ let lt = 0;
 // Cada intento de conexión tiene su "generación". Los eventos de
 // peers viejos (destruidos) comprueban esto y se ignoran.
 let gen = 0;
-let sigIv = 0;
+let stopSignal = () => {};
 
 /* ---------------------------------------------------------
    MENSAJES DEL SERVIDOR
@@ -135,6 +110,7 @@ function onmsg(e) {
     tok = m.tok;
     room = m.code;
     MAP = m.map;
+    err("");
 
     if (!isHost) {
       localStorage.hb = tok;
@@ -184,7 +160,7 @@ function onmsg(e) {
    --------------------------------------------------------- */
 
 function killPeer() {
-  clearInterval(sigIv);
+  stopSignal();
   const c = conn, p = peer;
   peer = conn = null;
   try { c && c.close(); } catch (e) {}
@@ -197,22 +173,6 @@ function forget() {
   localStorage.removeItem("hbRoom");
 }
 
-/*
- * El servidor de señalización de PeerJS a veces corta la conexión
- * (cortes de red, pestaña en segundo plano...). Las partidas ya
- * conectadas siguen funcionando, pero nadie podría unirse ni
- * reconectar, así que volvemos a conectar en cuanto se cae.
- */
-function keepSignal(p, my) {
-  clearInterval(sigIv);
-  sigIv = setInterval(() => {
-    if (my !== gen || p.destroyed) return clearInterval(sigIv);
-    if (p.disconnected) {
-      try { p.reconnect(); } catch (e) {}
-    }
-  }, 3000);
-}
-
 /* =========================================================
    CREAR PARTIDA COMO HOST
    ========================================================= */
@@ -223,23 +183,35 @@ function keepSignal(p, my) {
  * local simulado.
  */
 
-function hostGame(name, attempt = 0) {
+async function hostGame(name, attempt = 1) {
   const my = ++gen;
   killPeer();
+  err("Creating room…");
+
+  const cfg = await RTC.config();
+  if (my !== gen) return;
+
+  // Reintenta los fallos pasajeros antes de mostrar el error.
+  const retry = async () => {
+    killPeer();
+    await RTC.wait(1000);
+    if (my === gen) hostGame(name, attempt + 1);
+  };
 
   const code = Array.from(
     { length: 4 },
     () => AL[Math.random() * AL.length | 0]
   ).join("");
 
-  const p = peer = new Peer(ID(code), PEER_CFG);
+  const p = peer = new Peer(ID(code), cfg);
   let opened = false;
 
   const to = setTimeout(() => {
     if (my !== gen || opened) return;
+    if (attempt < 4) return retry();
     killPeer();
     err("Could not reach the matchmaking server. Check your connection and try again.");
-  }, 15000);
+  }, 10000);
 
   p.on("open", () => {
     // "open" se repite tras cada reconexión al servidor de señalización.
@@ -247,7 +219,7 @@ function hostGame(name, attempt = 0) {
 
     opened = true;
     clearTimeout(to);
-    keepSignal(p, my);
+    stopSignal = RTC.keepSignal(p);
 
     const h = {};
 
@@ -308,26 +280,19 @@ function hostGame(name, attempt = 0) {
     c.on("error", e => console.warn("[HOST] connection error", e));
   });
 
-  p.on("disconnected", () => {
-    if (my === gen && opened && !p.destroyed) {
-      try { p.reconnect(); } catch (e) {}
-    }
-  });
-
   p.on("error", e => {
     if (my !== gen) return;
 
     console.warn("[HOST] PeerJS error:", e.type, e);
 
     // Una vez abierta la sala, los errores de señalización no
-    // afectan a la partida (keepSignal se encarga de reconectar).
+    // afectan a la partida (RTC.keepSignal se encarga de reconectar).
     if (opened) return;
 
     clearTimeout(to);
 
-    if (e.type === "unavailable-id" && attempt < 5) {
-      hostGame(name, attempt + 1);
-      return;
+    if (attempt < 4 && (e.type === "unavailable-id" || RTC.transient(e.type))) {
+      return retry();
     }
 
     killPeer();
@@ -345,9 +310,10 @@ function hostGame(name, attempt = 0) {
  *   "retry"  → reconexión tras perder la conexión
  *   "resume" → al cargar la página con una partida guardada (silencioso)
  */
-function joinGame(code, then, mode = "join") {
+async function joinGame(code, then, mode = "join", attempt = 1) {
   const my = ++gen;
   killPeer();
+  if (mode === "join") err("Connecting…");
 
   room = String(code).trim().toUpperCase();
   isHost = false;
@@ -357,8 +323,13 @@ function joinGame(code, then, mode = "join") {
   let state = "connecting";
   let rto = 0;
 
-  const fail = (message, gone) => {
+  const cfg = await RTC.config();
+  if (my !== gen) return;
+
+  const fail = (message, type) => {
     if (my !== gen || state === "ready" || state === "dead") return;
+
+    const gone = type === "peer-unavailable";
 
     state = "dead";
     clearTimeout(to);
@@ -367,6 +338,17 @@ function joinGame(code, then, mode = "join") {
     ws = null;
 
     console.warn("[JOIN] failed:", message);
+
+    // Señalización: hasta 3 intentos. Sala no encontrada (el host puede estar
+    // reconectando) o P2P fallido: un reintento. "retry" ya repite en lost().
+    const max = mode === "retry" ? 1 : RTC.transient(type) ? 3 : gone || type === "p2p" ? 2 : 1;
+
+    if (attempt < max) {
+      RTC.wait(gone ? 3500 : 1000).then(() => {
+        if (my === gen) joinGame(code, then, mode, attempt + 1);
+      });
+      return;
+    }
 
     if (mode === "resume") {
       forget();
@@ -382,15 +364,20 @@ function joinGame(code, then, mode = "join") {
     }
   };
 
-  const to = setTimeout(
-    () => fail("Connection timed out. Check the room code or try another network."),
-    20000
+  const P2P_FAIL = "The room exists, but your network or the host's is blocking the connection. Try another one (Wi-Fi or mobile data).";
+
+  let to = setTimeout(
+    () => fail("Could not reach the matchmaking server. Check your connection and try again.", "timeout"),
+    10000
   );
 
-  const p = peer = new Peer(PEER_CFG);
+  const p = peer = new Peer(cfg);
 
   p.on("open", () => {
     if (my !== gen || conn) return;
+
+    clearTimeout(to);
+    to = setTimeout(() => fail(P2P_FAIL, "p2p"), 20000);
 
     const c = conn = p.connect(ID(room), { reliable: true });
 
@@ -441,7 +428,7 @@ function joinGame(code, then, mode = "join") {
 
     c.on("error", e => {
       console.warn("[JOIN] connection error:", e);
-      if (state !== "ready") fail("Could not connect to the host.");
+      if (state !== "ready") fail(P2P_FAIL, "p2p");
     });
 
     c.on("close", () => {
@@ -465,9 +452,11 @@ function joinGame(code, then, mode = "join") {
     if (state === "ready") return;
 
     if (e.type === "peer-unavailable") {
-      fail("Room not found. Check the code and that the host is online.", true);
+      fail("Room not found. Check the code and that the host is online.", e.type);
+    } else if (e.type === "webrtc") {
+      fail(P2P_FAIL, "p2p");
     } else {
-      fail("Connection error (" + e.type + ").");
+      fail("Connection error (" + e.type + ").", e.type);
     }
   });
 }

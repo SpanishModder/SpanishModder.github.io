@@ -140,11 +140,11 @@ const I18N = (() => {
       copied: "¡Enlace copiado!",
       copyThis: "Copia este enlace:",
       leaveHost: "Eres el anfitrión: si sales, la partida se cierra para todos. ¿Salir?",
-      noPeer: "No se pudo cargar PeerJS (¿sin conexión o bloqueado?).",
-      netTimeout: "Tiempo de conexión agotado. Revisa el código o la red.",
+      noPeer: "No se pudo cargar el módulo de red. Recarga la página.",
+      netP2P: "La sala existe, pero tu red o la del anfitrión bloquea la conexión. Prueba con otra red (wifi o datos).",
+      netBrowser: "Este navegador no permite conexiones WebRTC. Prueba con otro o revisa sus ajustes de privacidad.",
       netClosed: "El anfitrión cerró la conexión.",
       netNoRoom: "Sala no encontrada. ¿El anfitrión sigue conectado?",
-      netError: "Error de conexión ({err}).",
       loadFail: "No se pudo cargar {src}"
     },
 
@@ -255,11 +255,11 @@ const I18N = (() => {
       copied: "Link copied!",
       copyThis: "Copy this link:",
       leaveHost: "You're the host: if you leave, the game ends for everyone. Leave?",
-      noPeer: "Couldn't load PeerJS (offline or blocked?).",
-      netTimeout: "Connection timed out. Check the code or your network.",
+      noPeer: "Couldn't load the network module. Reload the page.",
+      netP2P: "The room exists, but your network or the host's is blocking the connection. Try another one (Wi-Fi or mobile data).",
+      netBrowser: "This browser doesn't allow WebRTC connections. Try another one or check its privacy settings.",
       netClosed: "The host closed the connection.",
       netNoRoom: "Room not found. Is the host still online?",
-      netError: "Connection error ({err}).",
       loadFail: "Couldn't load {src}"
     }
   };
