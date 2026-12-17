@@ -4,7 +4,7 @@
     {
       "id": "pmxm3ycrjom86",
       "name": "Bruno",
-      "balance": -1103
+      "balance": -1018
     },
     {
       "id": "pmxm3yxd1h4uq",
@@ -24,7 +24,7 @@
     {
       "id": "pmxm3zy0953j1",
       "name": "Juan",
-      "balance": -1432
+      "balance": -897
     },
     {
       "id": "pmxm407sfvw1v",
@@ -34,27 +34,27 @@
     {
       "id": "pmxm40hm3acr4",
       "name": "Marcos",
-      "balance": 1365
+      "balance": 1025
     },
     {
       "id": "pmxm40v7fg1nt",
       "name": "Luis",
-      "balance": -1556
+      "balance": -1871
     },
     {
       "id": "pmxm415ozwchb",
       "name": "Iván G.",
-      "balance": 660
+      "balance": 685
     },
     {
       "id": "pmxm41drtdolk",
       "name": "Diego",
-      "balance": 155
+      "balance": 525
     },
     {
       "id": "pmxm41otp5kb5",
       "name": "Iván G. M.",
-      "balance": 1472
+      "balance": 1112
     },
     {
       "id": "pmxm4208zcx8e",
@@ -403,6 +403,91 @@
           "p2p": [],
           "final": 620,
           "after": 1472
+        }
+      ]
+    },
+    {
+      "id": "mmxri68pw1or5",
+      "date": "2026-12-17T11:55:38.276Z",
+      "entries": [
+        {
+          "pid": "pmxm3ycrjom86",
+          "name": "Bruno",
+          "before": -1103,
+          "start": 0,
+          "loans": [
+            125
+          ],
+          "p2p": [],
+          "final": 210,
+          "after": -1018
+        },
+        {
+          "pid": "pmxm3zy0953j1",
+          "name": "Juan",
+          "before": -1432,
+          "start": 0,
+          "loans": [
+            205
+          ],
+          "p2p": [],
+          "final": 740,
+          "after": -897
+        },
+        {
+          "pid": "pmxm40hm3acr4",
+          "name": "Marcos",
+          "before": 1365,
+          "start": 455,
+          "loans": [],
+          "p2p": [],
+          "final": 115,
+          "after": 1025
+        },
+        {
+          "pid": "pmxm40v7fg1nt",
+          "name": "Luis",
+          "before": -1556,
+          "start": 0,
+          "loans": [
+            200,
+            100,
+            120,
+            24
+          ],
+          "p2p": [],
+          "final": 129,
+          "after": -1871
+        },
+        {
+          "pid": "pmxm415ozwchb",
+          "name": "Iván G.",
+          "before": 660,
+          "start": 455,
+          "loans": [],
+          "p2p": [],
+          "final": 480,
+          "after": 685
+        },
+        {
+          "pid": "pmxm41drtdolk",
+          "name": "Diego",
+          "before": 155,
+          "start": 155,
+          "loans": [],
+          "p2p": [],
+          "final": 525,
+          "after": 525
+        },
+        {
+          "pid": "pmxm41otp5kb5",
+          "name": "Iván G. M.",
+          "before": 1472,
+          "start": 455,
+          "loans": [],
+          "p2p": [],
+          "final": 95,
+          "after": 1112
         }
       ]
     }
